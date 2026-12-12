@@ -1,0 +1,463 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+// Нижний progressive blur: короткая зона над футером (только для полос на
+// height слоя). Маски ниже обязаны раскрывать полосы лестницей через --cov —
+// см. sidebar__blur--bottom (clip-path тут запрещён: ломает backdrop-filter).
+$blur-bottom-band: 18px;
+
+$reveal-space-duration: 230ms;
+$reveal-content-duration: 180ms;
+$reveal-content-delay: 60ms;
+
+@keyframes section-in {
+  from { opacity: 0; translate: 0 6px; }
+}
+
+.sidebar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: $sidebar-width;
+  flex: 0 0 $sidebar-width;
+  height: 100%;
+  background: var(--app-panel);
+
+  &__loading {
+    padding: 12px;
+    border-radius: $radius-control;
+    color: var(--app-muted);
+    background: var(--app-control);
+    font-size: $fs-input;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &__section--json,
+    &__section:has(> .list-editor, > .paragraphs-editor, > .tagline-editor),
+    .file-drop,
+    .platform-select {
+      animation: section-in 210ms $ease-out-quint;
+    }
+  }
+
+
+  // Шапка и футер — прозрачные оверлеи: скроллящая лента заходит под них.
+  // Порядок слоёв сайдбара обязан оставаться явным: тело формы попадает в
+  // собственный стекинг-контекст с z: 0, progressive blur (z: 1) идёт
+  // строго поверх контента — иначе стекло размывает пустой фон, а текст
+  // под ним остаётся чётким. Шапка/футер (z: 2) лежат выше блюра и не мутятся.
+  &__body {
+    position: relative;
+    z-index: 0;
+  }
+
+  &__header,
+  &__footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    background: transparent;
+
+    // Колёсико над пустыми зонами оверлеев должно прокручивать ленту под ними;
+    // интерактивные элементы возвращают себе клики явно.
+    pointer-events: none;
+
+    button,
+    label,
+    input,
+    textarea,
+    select,
+    a {
+      pointer-events: auto;
+    }
+  }
+
+  &__header {
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 18px;
+
+    // Шапка вморожена в ленту под блюром: плюс-смесь с тем, что едет под ней.
+    // Светлая тема — «чернильная» (plus-darker), тёмная — «световая» (plus-lighter).
+    // plus-darker есть только в Safari — вторая строка отбрасывается неподдержавшими
+    // движками и остаётся multiply (ближайший к «чернильному» режим из базовых).
+    mix-blend-mode: multiply;
+    mix-blend-mode: plus-darker;
+
+    :root[data-theme='dark'] & {
+      mix-blend-mode: plus-lighter;
+    }
+  }
+
+  &__title {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    color: var(--app-text);
+  }
+
+  // Кнопки шапки в одном ряду: смена темы и режим формы (поля/JSON).
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  // Вордмарк Chimage (Figma, нода 845:18019):
+  // SVG с currentColor, тон — токен «чернил» (--app-ink): светлая тема —
+  // чистый чёрный, тёмная — чистый белый. Тот же токен красит hover-обводки.
+  &__logo {
+    display: block;
+    width: 130px;
+    height: 26px;
+    color: var(--app-ink);
+  }
+
+  &__body {
+    flex: 1;
+    min-height: 0;
+    // Лента — колонка: рядовые секции лежат в потоке, JSON-панель
+    // растягивается flex'ом на всю доступную высоту панели.
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+
+    // Рядовые блоки формы сохраняют высоту контента (скролл как обычно).
+    > * {
+      flex-shrink: 0;
+    }
+
+    // Лента занимает всю высоту панели: паддинг резервирует зону футера так,
+    // чтобы хвост контента в покое приходился на линию футера (а не выше):
+    // нижние 28px формы проходят через прогрессивный блюр — он виден и в
+    // покое, и при скролле. Запас до CTA остаётся: кнопка начинается на
+    // 16px ниже линии футера (padding-top футера) контент её не касается.
+    // Сверху воздух минимальный (+4px): контент прижат к шапке, а зона
+    // верхнего блюра в покое нулевая и живёт только при скролле
+    // (см. --sidebar-blur-top-h).
+    padding:
+      calc(var(--sidebar-header-h, 64px) + 4px) 18px
+      var(--sidebar-footer-h, 82px);
+
+    // Скроллбар темизируется токенами оболочки обеих тем.
+    scrollbar-width: thin;
+    scrollbar-color: var(--app-control-border) transparent;
+    // Scrollbar-gutter важен: без него полоса при появлении ужимает ширину
+    // ленты и вся форма смещается влево/вправо (менее заметно на macOS c
+    // оверлейным скроллбаром, но надёжно на любой платформе).
+    scrollbar-gutter: stable;
+    // Край полей совпадает с шапкой и действиями и на обычном скроллбаре,
+    // и на macOS, где полоса поверх содержимого.
+    padding-right: max(4px, 18px - var(--sidebar-gutter, 0px));
+    scroll-padding-block: calc(var(--sidebar-header-h, 64px) + 16px)
+      calc(var(--sidebar-footer-h, 82px) + 18px);
+    overscroll-behavior: contain;
+
+    &::-webkit-scrollbar {
+      width: $scrollbar-width;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border: 3px solid transparent;
+      border-radius: $radius-pill;
+      background: var(--app-control-border);
+      background-clip: padding-box;
+
+      &:hover {
+        background: var(--app-muted);
+        background-clip: padding-box;
+      }
+    }
+  }
+
+  // Progressive blur на краях ленты (замена градиентного фейда): 8 полос
+  // с нарастающим к краю backdrop-blur и мягкими алфа-рампами. Геометрия
+  // каждой полосы ограничена покрытием маски с запасом для ядра размытия.
+  &__blur {
+    position: absolute;
+    left: 0;
+    // правая полоса шириной со скроллбар не мутится (скроллбар живёт в ней)
+    right: $scrollbar-width;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+
+    // Верхняя зона живёт только при скролле: её высоту пишет JS от scrollTop
+    // (0 в покое, нарастает до header + 36px) — progressive blur появляется
+    // плавно вместе с прокруткой, накрывая уезжающие под шапку элементы.
+    &--top {
+      top: 0;
+      --blur-zone-h: var(--sidebar-blur-top-h, 0px);
+      height: var(--blur-zone-h);
+    }
+
+    &--bottom {
+      bottom: 0;
+      --blur-zone-h: calc(var(--sidebar-footer-h, 82px) + #{$blur-bottom-band});
+      height: var(--blur-zone-h);
+    }
+  }
+
+  &--json &__blur {
+    visibility: hidden;
+  }
+
+  &--json &__blur-band {
+    --band-filter: blur(0px) saturate(1);
+  }
+
+  &--json &__blur::after {
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &--json &__blur {
+      transition: visibility 0s linear $duration-swap;
+    }
+
+    &--json &__blur-band {
+      transition:
+        -webkit-backdrop-filter $duration-swap linear,
+        backdrop-filter $duration-swap linear;
+    }
+
+    &--json &__blur::after {
+      transition: opacity $duration-swap linear;
+    }
+  }
+
+  &__blur-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    // Маска сохраняет прежние координаты относительно ВСЕЙ зоны. Запас в
+    // четыре sigma оставляет соседние пиксели для выборки у прозрачной кромки.
+    --blur-radius: calc(var(--i) * 0.75px);
+    --band-coverage: calc(var(--blur-zone-h) * (9 - var(--i)) / 8);
+    --cov: var(--band-coverage);
+    height: min(100%, calc(var(--band-coverage) + var(--blur-radius) * 4));
+    // Размытие + прогрессивное насыщение под ним: к краю цвета звучат
+    // чуть ярче (компаунд полос), компенсируя «молочность».
+    // Шаг радиуса 0.75px: максимум на полосу blur(6px) — стекло тоньше
+    // прежнего blur(8px), профиль при этом остаётся плавным (суммарно
+    // у края ~6px — силуэт контента под кромкой размыт, но читаем).
+    --band-filter: blur(var(--blur-radius)) saturate(calc(1 + var(--i) * 0.009));
+    -webkit-backdrop-filter: var(--band-filter);
+    backdrop-filter: var(--band-filter);
+  }
+
+  // Лёгкий цветовой фейд поверх блюра: тонировка цветом панели растворяется
+  // вглубь зоны — край получает плотность, центр остаётся прозрачным.
+  &__blur::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+
+  &__blur--top::after {
+    background: linear-gradient(to bottom, var(--app-panel) 0%, transparent 100%);
+  }
+
+  &__blur--bottom::after {
+    background: linear-gradient(to top, var(--app-panel) 0%, transparent 100%);
+  }
+
+  &__blur--top &__blur-band {
+    top: 0;
+    // Полный размер маски сохраняет исходную растеризацию процентных стопов
+    // при дробной высоте покрытия, хотя сам backdrop прямоугольник короче.
+    --cov: calc(100% * (9 - var(--i)) / 8);
+    -webkit-mask-size: 100% var(--blur-zone-h);
+    mask-size: 100% var(--blur-zone-h);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 max(0px, calc(var(--cov) - 32px)),
+      transparent var(--cov),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0,
+      #000 max(0px, calc(var(--cov) - 32px)),
+      transparent var(--cov),
+      transparent 100%
+    );
+  }
+
+  &__blur--bottom &__blur-band {
+    bottom: 0;
+    // Прогрессивность по той же лестнице, что и сверху: каждая полоса (i)
+    // живёт только до своей границы «подлётной зоны» --cov от дна наверх —
+    // слабые полосы (i=1) покрывают почти всю зону, сильные (i=8) остаются
+    // только у самой линии футера. Поперек границы выцветание у каждой полосы
+    // своё (12px-плечо), поэтому суммарная кривая набирает силу плавно, а не
+    // «вдруг становится максимальной» у кромки.
+    -webkit-mask-image: linear-gradient(
+      to top,
+      #000 0,
+      #000 max(0px, calc(var(--cov) - 12px)),
+      transparent var(--cov),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to top,
+      #000 0,
+      #000 max(0px, calc(var(--cov) - 12px)),
+      transparent var(--cov),
+      transparent 100%
+    );
+  }
+
+  // Секции разделены расстоянием, а не линиями или подписями.
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 0;
+
+    // Первая секция прижата к шапке — верхнего паддинга нет.
+    &:first-child {
+      padding-top: 0;
+    }
+  }
+
+  // JSON-панель занимает всю высоту ленты: поле конфига — во весь рост панели.
+  &__section--json {
+    flex: 1 0 auto;
+    min-height: 0;
+    padding: 0;
+  }
+
+  &__block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: $radius-track;
+  }
+
+  // Анимированное раскрытие поля под тогглом: ряд с контентом ниже едет вниз
+  // за счёт роста высоты (grid-строка 0fr → 1fr), само содержимое проявляется
+  // из blur+opacity — но только после того, как место уже появилось. Закрытие
+  // остаётся прежним: всё гаснет и схлопывается одним тактом. Закрытое
+  // состояние снимается с таб-порядка (visibility дотягивает до конца выхода
+  // по задержке).
+  &__reveal {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    filter: blur(3px);
+    visibility: hidden;
+    transition:
+      grid-template-rows $duration-leave $ease-out-quint,
+      opacity $duration-leave $ease-out-quint,
+      filter $duration-leave $ease-out-quint,
+      visibility 0s linear $duration-leave;
+
+    &--open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      filter: none;
+      visibility: visible;
+      transition:
+        grid-template-rows $reveal-space-duration $ease-out-quint,
+        opacity $reveal-content-duration $ease-out-quint $reveal-content-delay,
+        filter $reveal-content-duration $ease-out-quint $reveal-content-delay,
+        visibility 0s;
+    }
+
+    // В reduced-motion задержки не нужны: место и контент меняются сразу.
+    @media (prefers-reduced-motion: reduce) {
+      &,
+      &--open {
+        transition-delay: 0s;
+      }
+    }
+  }
+
+  &__reveal-inner {
+    min-height: 0;
+    // Focus-ring поля (2px outline) рисуется снаружи бокса. Без этого bleed
+    // overflow: hidden срезал бы его по краям, пока поле в фокусе. Паддинг
+    // расширяет область клипа, отрицательный margin возвращает прежний размер.
+    padding: 3px;
+    margin: -3px;
+    overflow: hidden;
+  }
+
+  &__modes {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid transparent;
+    border-radius: $radius-track;
+    background: var(--app-control);
+    // Панель активного сегмента можно тащить; горизонтальный жест не должен
+    // отбирать у ленты вертикальный скролл.
+    touch-action: pan-y;
+
+    // Во время драга трек целиком показывает хват.
+    &[data-drag] &__mode {
+      cursor: grabbing;
+    }
+  }
+
+  // Скользящий индикатор источника картинки.
+  &__modes-thumb {
+    @include segmented-thumb;
+  }
+
+  &__mode {
+    &:focus-visible { @include focus-ring; }
+    &:hover { color: var(--app-text); }
+
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    padding: 8px 6px;
+    border-radius: $radius-segment;
+    font-size: $fs-label;
+    color: var(--app-muted);
+    transition: color $duration-leave $ease-out-quint;
+
+    &:active {
+      @include state-instant;
+    }
+
+    &--active {
+      // Видимая подпись активного сегмента живёт в панели (клон обрезается
+      // её формой); базовая остаётся неактивной — она видна, пока панель
+      // едет мимо. Активный сегмент — это и есть панель: хватай и тяни.
+      cursor: grab;
+    }
+  }
+
+  &__footer {
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 18px 20px;
+  }
+}

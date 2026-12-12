@@ -1,0 +1,65 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+// Радиус 142% покрывает диагональ даже на сверхшироких экранах.
+@keyframes theme-reveal {
+  from { clip-path: circle(0% at var(--theme-origin)); }
+  to { clip-path: circle(142% at var(--theme-origin)); }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-new(root) {
+    animation: theme-reveal 380ms cubic-bezier(0.24, 0.72, 0.26, 1);
+  }
+}
+
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: $radius-control;
+  background: var(--app-control);
+  transition:
+    background $duration-leave $ease-out-quint,
+    transform $duration-leave $ease-out-quint;
+
+  &:hover {
+    background: var(--app-border);
+    @include state-instant;
+  }
+
+  &:active {
+    @include press-scale(0.94);
+    @include state-instant;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // Сетка, а не flex: оба глифа лежат в одной ячейке и меняются кросс-фейдом.
+  &__icon {
+    display: grid;
+    place-items: center;
+    font-size: $fs-title;
+    line-height: 1;
+    color: var(--app-text);
+  }
+
+  &__glyph {
+    @include glyph-swap;
+  }
+}

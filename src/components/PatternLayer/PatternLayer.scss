@@ -1,0 +1,23 @@
+@use 'variables' as *;
+
+.cover__pattern {
+  position: absolute;
+  top: 0;
+  left: 0.04px;
+  width: $cover-width;
+  height: 401px;
+  overflow: hidden;
+  z-index: 1;
+  pointer-events: none;
+
+  &-raster {
+    position: absolute;
+    left: -1415.04px;
+    top: -1986.68px;
+    width: 3519.187px;
+    height: 2401.253px;
+    background: url('/assets/pattern-dots.svg') no-repeat 0 0 / 3519.187px 2401.253px;
+    -webkit-mask: url('/assets/pattern-mask.svg') no-repeat 0 -4px / 3519.187px 2401.253px;
+    mask: url('/assets/pattern-mask.svg') no-repeat 0 -4px / 3519.187px 2401.253px;
+  }
+}

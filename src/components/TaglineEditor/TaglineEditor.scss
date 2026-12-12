@@ -1,0 +1,115 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+// Строки таглайна повторяют каркас list-editor (общий ItemRow):
+// шапка «Таглайн N» с удалением, поля «Заголовок» и «Текст», кнопка добавления.
+.tagline-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: $radius-track;
+  }
+
+  &__row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 24px;
+  }
+
+  &__row-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: $fs-caption;
+    color: var(--app-muted);
+    // «Пункт N»: номер меняется при удалении строк выше — табличные цифры
+    // не дают заголовку дёргаться по ширине.
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__empty {
+    margin: 0;
+    padding: 12px;
+    border: 1px solid transparent;
+    border-radius: $radius-track;
+    font-size: $fs-body;
+    color: var(--app-muted);
+    text-align: center;
+    text-wrap: pretty;
+  }
+
+  &__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: $radius-control;
+    // Менее контрастный к фону — корзина не должна перетягивать взгляд.
+    color: color-mix(in srgb, var(--app-muted) 55%, var(--app-panel));
+    transition:
+      color $duration-leave $ease-out-quint,
+      background $duration-leave $ease-out-quint,
+      transform $duration-leave $ease-out-quint;
+
+    &:hover {
+      color: var(--app-danger);
+      background: rgba(194, 69, 47, 0.1);
+      @include state-instant;
+    }
+
+    &:active {
+      @include press-scale(0.94);
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  // Кнопка в айдле — «как текстовое поле»: та же заливка var(--app-control),
+  // тот же радиус и прозрачная обводка (канон list-editor__add).
+  &__add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 9px;
+    border: 1px solid transparent;
+    border-radius: $radius-control;
+    background: var(--app-control);
+    font-size: $fs-label;
+    color: var(--app-text);
+    transition: background $duration-leave $ease-out-quint;
+
+    &:hover {
+      background: color-mix(in srgb, var(--app-control) 86%, var(--app-text));
+      @include state-instant;
+    }
+
+    &:active {
+      background: color-mix(in srgb, var(--app-control) 72%, var(--app-text));
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+}

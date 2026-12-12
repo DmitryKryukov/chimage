@@ -1,0 +1,64 @@
+@use 'variables' as *;
+
+.cover-viewport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  overflow: hidden;
+  // Холст можно хватать за любое свободное место: драг — резиновое смещение.
+  // Интерактивные дети (карточка, поля текста) оставляют себе свои курсоры.
+  cursor: grab;
+  // Оба жеста — наши; прокручивать рабочую зону нечего.
+  touch-action: none;
+
+  // Слой смещения: transform пишет useRubberOffset, а возврат после
+  // отпускания идёт пружиной с перелётом через ноль — «резиновая» посадка.
+  &__shift {
+    display: flex;
+    transform: translate(0px, 0px);
+    transition: transform $duration-spring $ease-spring;
+  }
+
+  &__stage {
+    transform-origin: center center;
+    perspective: 2400px;
+  }
+
+  // Отдельно от масштаба и резинового сдвига, снаружи экспортируемого узла.
+  &__tilt {
+    transform: rotateX(0deg) rotateY(0deg);
+    border-radius: $cover-radius-top $cover-radius-top 0 0;
+    outline: 1px solid rgb(17 22 51 / 0.055);
+    transition: box-shadow $duration-leave $ease-out-quint;
+  }
+
+  // При захвате обложка визуально приподнимается над рабочей областью.
+  &[data-drag] &__tilt {
+    box-shadow: 0 24px 64px -18px rgb(0 0 0 / 0.22);
+    transition-duration: 120ms;
+  }
+
+  // Во время драга холст идёт 1:1 за указателем — без инерции транзишна.
+  &[data-drag] {
+    cursor: grabbing;
+
+    * {
+      cursor: grabbing;
+    }
+  }
+
+  &[data-drag] &__shift {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cover-viewport__tilt {
+    will-change: transform;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cover-viewport__tilt { transform: none !important; }
+}

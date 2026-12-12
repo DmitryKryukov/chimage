@@ -1,0 +1,31 @@
+@use 'base';
+@use 'intro';
+
+.app {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+
+  background-color: var(--app-canvas-bg);
+
+  // Исходный SVG 16×16 из Figma; маска позволяет менять цвет точек темой.
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--app-canvas-dot);
+    mask: url('/assets/canvas-dot-field.svg') repeat 0 0 / 16px 16px;
+    -webkit-mask: url('/assets/canvas-dot-field.svg') repeat 0 0 / 16px 16px;
+  }
+
+  &__workspace {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-width: 0;
+  }
+}

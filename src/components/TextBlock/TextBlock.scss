@@ -1,0 +1,7 @@
+.text-block {
+  display: grid;
+  align-items: end;
+
+  // Смена шаблона занимает высоту большего блока, а не сумму двух.
+  > .cover-entity { grid-area: 1 / 1; }
+}

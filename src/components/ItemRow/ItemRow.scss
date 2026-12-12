@@ -1,0 +1,76 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+// Ряд редакторов (list/tagline) собирается из слотов. Слот —
+// отдельная grid-обёртка, чтобы удаление умело анимировать высоту.
+// gap у всех трёх редакторов; на схлопывании он «съедается» отрицательным
+// margin, иначе после нулевой строки оставался бы пустой отступ.
+$editor-row-gap: 12px;
+
+@keyframes item-row-remove {
+  to {
+    grid-template-rows: 0fr;
+    margin-bottom: -$editor-row-gap;
+    opacity: 0;
+  }
+}
+
+@keyframes item-row-add {
+  from {
+    grid-template-rows: 0fr;
+    margin-bottom: -$editor-row-gap;
+    opacity: 0;
+  }
+}
+
+.item-row-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &__clip {
+    min-height: 0;
+    overflow: clip;
+    overflow-clip-margin: 4px;
+  }
+
+  &--adding {
+    animation: item-row-add 230ms $ease-out-quint;
+    overflow-anchor: none;
+  }
+
+  &--removing {
+    animation: item-row-remove 260ms cubic-bezier(0.33, 0, 0.2, 1) forwards;
+    pointer-events: none;
+  }
+}
+
+// Маркер строки редактора списка: тот же ромбик, что в буллитах на обложке
+// (src/assets/icons/bullet-star.svg) — инлайн, чтобы брать currentColor строки.
+.item-row__mark {
+  display: block;
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+}
+
+// Видимость анимируется на обёртке, независимо от hover/press кнопки.
+.item-row__remove-slot {
+  display: inline-flex;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    filter $duration-leave $ease-out-quint,
+    opacity $duration-leave $ease-out-quint;
+}
+
+// Единственная строка — удалять нечего: корзина гасится блюром и опасити
+// анимационно (и наоборот — возвращается с появлением второй строки).
+.item-row__remove-slot--locked {
+  opacity: 0;
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.item-row__remove--locked {
+  pointer-events: none;
+}

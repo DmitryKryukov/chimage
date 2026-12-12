@@ -1,0 +1,22 @@
+@use 'variables' as *;
+
+*, *::before, *::after { box-sizing: border-box; }
+:root { --app-muted: #{$cover-muted}; }
+body {
+  margin: 0;
+  font-family: $font-cover;
+  -webkit-font-smoothing: antialiased;
+}
+
+// Нужны только размеры и вычисленные стили до сериализации SVG.
+#root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+}
+
+// Локальный ресурс встраивается в SVG только при экспорте. Без отдельного
+// слоя его сглаживание на скруглениях меняется при повторном декодировании
+// в Chromium. Пользовательские data URL уже декодированы до создания SVG.
+.meme-card__image[src^="/assets/"] { isolation: isolate; }

@@ -1,0 +1,276 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+@keyframes export-progress {
+  to { rotate: 1turn; }
+}
+
+@keyframes export-confirm {
+  from { scale: 0.65; opacity: 0; }
+}
+
+.export-controls {
+  position: relative;
+  display: flex;
+  gap: 8px;
+
+  &__copy {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: $radius-action;
+    background: var(--app-control);
+    transition: background $duration-leave $ease-out-quint, color $duration-leave $ease-out-quint;
+
+    &:hover:not(:disabled):not([data-active]) {
+      background: var(--app-border);
+      @include state-instant;
+    }
+
+    &:active:not(:disabled):not([data-active]),
+    &[data-active] {
+      background: var(--app-accent);
+      color: var(--app-accent-contrast);
+      @include state-instant;
+    }
+
+    &:focus-visible { @include focus-ring; }
+    &:disabled { cursor: wait; }
+    &:disabled:not([data-active]) { opacity: 0.6; }
+  }
+
+  // Один и тот же слот при ожидании и при подтверждении. Иконка не
+  // меняет ни ширину футера, ни положение подписи и масштаба.
+  @media (prefers-reduced-motion: no-preference) {
+    &__copy[aria-busy='true'] .icon { visibility: hidden; }
+
+    &__copy[aria-busy='true']::before,
+    &__button[aria-busy='true']::before {
+      content: '';
+      position: absolute;
+      width: 17px;
+      height: 17px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: export-progress 700ms linear infinite;
+    }
+
+    &__button[aria-busy='true']::before { left: 16px; }
+
+    &__copy .icon--check {
+      animation: export-confirm 240ms $ease-spring;
+    }
+  }
+
+  // Даже пустой live region в потоке создавал дополнительный gap между кнопками.
+  &__notice {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+
+    &:not(:empty) {
+      animation: export-notice 160ms $ease-out-quint;
+      padding: 10px 12px;
+      border-radius: $radius-track;
+      background: var(--app-panel);
+      box-shadow: 0 4px 18px rgb(0 0 0 / 0.16);
+      font-size: $fs-input;
+      line-height: 1.4;
+    }
+  }
+
+  @keyframes export-notice {
+    from { translate: 0 4px; opacity: 0; }
+  }
+
+  // CTA + подпись масштаба поверх него справа + всплывающее меню сверху.
+  &__action {
+    flex: 1;
+    position: relative;
+  }
+
+  &__button {
+    // Подпись — единственный элемент в потоке, поэтому центрируется точно.
+    // Иконка и выбиралка масштаба абсолютны и не сдвигают текст.
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 46px;
+    padding: 13px 16px;
+    border-radius: $radius-action;
+    background: var(--app-accent);
+    color: var(--app-accent-contrast);
+    font-size: $fs-action;
+    font-weight: 500;
+    transition:
+      opacity $duration-leave $ease-out-quint,
+      transform $duration-leave $ease-out-quint;
+
+    &:hover:not(:disabled) {
+      opacity: 0.88;
+      @include state-instant;
+    }
+
+    &:active:not(:disabled) {
+      // Тактильный отклик CTA: сжатие чуть заметнее, чем у мелких кнопок.
+      @include press-scale(0.98);
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled { cursor: wait; }
+    &[aria-busy='true'] { opacity: 0.6; }
+  }
+
+  &__button-label {
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  // Иконка — абсолютный спутник у левого края: визуально уравновешивает
+  // выбиралку масштаба справа и не влияет на центр подписи.
+  &__button .icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  // Подпись масштаба «2×» с малым шевроном: визуально внутри CTA справа,
+  // семантически — отдельная кнопка-дропдаун (не запускает скачивание).
+  &__scale {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: $radius-segment;
+    // Подпись лежит поверх CTA (сестринский элемент), а не внутри него —
+    // inherit дал бы цвет панели («чёрное по чёрному» в светлой теме).
+    color: var(--app-accent-contrast);
+    font-size: $fs-label;
+    font-weight: 500;
+    line-height: 1;
+    // «1×/2×» — меняющееся число: табличные цифры не дёргают ширину чипа.
+    font-variant-numeric: tabular-nums;
+    transition: background $duration-leave $ease-out-quint;
+
+    &:hover:not(:disabled) {
+      background: color-mix(in srgb, currentColor 16%, transparent);
+      @include state-instant;
+    }
+
+    &:active:not(:disabled) {
+      background: color-mix(in srgb, currentColor 24%, transparent);
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &:disabled {
+      cursor: wait;
+    }
+
+    // Шеврон разворачивается, пока меню открыто.
+    .icon {
+      transition: transform $duration-leave $ease-out-quint;
+    }
+
+    &[aria-expanded='true'] .icon {
+      transform: rotate(180deg);
+    }
+  }
+
+  // Меню выбора размера приезжает вверх от кнопки, с лёгким подъёмом —
+  // единственная тень интерфейса кроме оверлеев (меню должно отрываться).
+  // Вход/выход — переходами (прерываемо в обе стороны), а не keyframes:
+  // меню остаётся в DOM, закрытое состояние держит visibility: hidden —
+  // оно вне дерева доступности и не перехватывает клики (pointer-events).
+  // Выход короче и тише входа: 0.12s против 0.15s.
+  &__scale-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 176px;
+    padding: 4px;
+    border-radius: $radius-track;
+    background: var(--app-panel);
+    box-shadow:
+      0 12px 32px oklch(0 0 0 / 0.16),
+      0 2px 8px oklch(0 0 0 / 0.08);
+    z-index: 10;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(4px);
+    filter: blur(2px);
+    transition:
+      opacity 0.12s $ease-out-quint,
+      transform 0.12s $ease-out-quint,
+      filter 0.12s $ease-out-quint,
+      visibility 0s linear 0.12s;
+
+    // Вход: opacity + подъём + проявление из блюра (staged-появление меню).
+    &[data-open=''] {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: none;
+      filter: blur(0px);
+      transition:
+        opacity $duration-swap $ease-out-quint,
+        transform $duration-swap $ease-out-quint,
+        filter $duration-swap $ease-out-quint,
+        visibility 0s;
+    }
+  }
+
+  &__scale-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 10px;
+    // Концентрический радиус: трек 10px, паддинг 4px → пункт 6px
+    // ($radius-segment — тот же расчёт, что у сегмент-индикатора в треке).
+    border-radius: $radius-segment;
+    color: var(--app-text);
+    font-size: $fs-input;
+    text-align: left;
+    transition: background $duration-leave $ease-out-quint;
+
+    &:hover {
+      background: var(--app-control);
+      @include state-instant;
+    }
+
+    &:active {
+      background: color-mix(in srgb, var(--app-control) 80%, var(--app-text));
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--active {
+      font-weight: 500;
+    }
+  }
+}

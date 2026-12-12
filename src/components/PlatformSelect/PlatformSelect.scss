@@ -1,0 +1,56 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+.platform-select {
+  display: flex;
+  gap: 8px;
+
+  &__option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    padding: 6px;
+    border: 2px solid transparent;
+    border-radius: $radius-track;
+    background: var(--app-control);
+    color: var(--app-text);
+    transition:
+      background $duration-leave $ease-out-quint,
+      color $duration-leave $ease-out-quint;
+
+    &:active {
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    // Ховер тонирует только неактивную карточку: на активной он менял бы
+    // её заливку (акцент перекрашивался в серый).
+    &:not(.platform-select__option--active):hover {
+      background: var(--app-border);
+      @include state-instant;
+    }
+
+    // Активный вариант живёт заливкой: обводок в оболочке больше нет.
+    &--active {
+      background: var(--app-accent);
+      color: var(--app-accent-contrast);
+    }
+  }
+
+  &__thumb {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: $radius-inset;
+    object-fit: cover;
+  }
+
+  &__label {
+    font-size: $fs-body;
+    color: inherit;
+  }
+}

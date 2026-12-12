@@ -1,0 +1,146 @@
+@use 'variables' as *;
+
+.meme-frame {
+  position: absolute;
+  // Карточка выше текста, точечного паттерна и общего слоя шума.
+  z-index: 5;
+  pointer-events: none;
+  top: 0;
+  right: 0;
+  width: $meme-frame-width;
+  height: 100%;
+
+  // Неподвижная область ввода исключает обратную связь от наклона карточки.
+  &__hit-area {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: $card-width;
+    height: $card-height;
+    margin-left: -243.5px;
+    margin-top: -295.7795px;
+    border-radius: $card-radius;
+    transform: rotate($card-tilt);
+    perspective: 1200px;
+  }
+
+  // Рамка, изображение и свет поворачиваются как одна поверхность.
+  &__surface {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &__bg,
+  .meme-card,
+  &__tilt {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  &__bg { background: $cover-bg; }
+
+  &__tilt {
+    background: linear-gradient(
+      142.2756deg,
+      #ffffff 0.63508%,
+      rgba(0, 0, 0, 0.25) 69.461%,
+      #ffffff 99.365%
+    );
+    opacity: 0.34;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+  }
+}
+
+.meme-card {
+  overflow: hidden;
+  background: $cover-bg;
+  mix-blend-mode: multiply;
+
+  &__image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    &--empty { background: #d9f0d2; }
+  }
+
+  &__placeholder,
+  &__logo-plane {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: $placeholder-size;
+    height: $placeholder-size;
+    transform: translate(-50%, -50%) rotate(-$card-tilt);
+    > img { position: absolute; }
+  }
+
+  &__placeholder { background: #0d0d0d; }
+
+  // Гравировка ниже логотипа; общий блик HoloGlare лежит выше обеих плоскостей.
+  &__logo-plane { pointer-events: none; }
+
+  // Координаты PNG на исходном холсте, включая прозрачные поля.
+  &__logo-plane--android {
+    --logo-left: 87px;
+    --logo-top: 90px;
+    --logo-width: 466px;
+    --logo-height: 460.5px;
+  }
+
+  &__logo-plane--ios {
+    --logo-left: 131px;
+    --logo-top: 60px;
+    --logo-width: 393.5px;
+    --logo-height: 474.5px;
+  }
+
+  &__logo-plane--web {
+    --logo-left: 76px;
+    --logo-top: 108.5px;
+    --logo-width: 497.5px;
+    --logo-height: 422px;
+  }
+
+  // Рамка — нулевая глубина. Лого отстаёт от неё, фон — от лого.
+  &__placeholder-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  &__placeholder-logo {
+    left: var(--logo-left);
+    top: var(--logo-top);
+    width: var(--logo-width);
+    height: var(--logo-height);
+  }
+
+  // Базовая фактура сохраняет исходный вид карточки вне hover.
+  &__foil {
+    position: absolute;
+    left: -59.548px;
+    top: -788.733px;
+    width: 829.501px;
+    height: 1393.788px;
+    transform-origin: 0 0;
+    transform: rotate(6deg);
+    background: url('/assets/foiling.png') no-repeat center / cover;
+    mix-blend-mode: soft-light;
+    opacity: 0.5;
+    pointer-events: none;
+
+    &--difference {
+      mix-blend-mode: difference;
+      opacity: 0.1;
+    }
+  }
+}
+
+.is-exporting .meme-card__placeholder-bg-plane { display: contents; }

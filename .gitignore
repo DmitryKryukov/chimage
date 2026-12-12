@@ -1,0 +1,30 @@
+# Dependencies and local npm configuration
+node_modules/
+.npm/
+.npmrc
+
+# Build output and caches
+/dist/
+.vite/
+*.tsbuildinfo
+
+# Tests and CLI exports
+/coverage/
+/playwright-report/
+/test-results/
+/out/
+/changelog-*.png
+/cover.local.json
+
+# Local settings and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

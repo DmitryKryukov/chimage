@@ -1,0 +1,95 @@
+@use 'variables' as *;
+
+.holo-foil,
+.holo-glare {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+
+  > canvas,
+  > div {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    transition: opacity $duration-leave $ease-out-quint;
+  }
+}
+
+.meme-frame__surface { --foil-visible: 0; }
+.meme-frame__surface[data-hover] { --foil-visible: 1; }
+
+.holo-foil {
+  --foil-light-x: var(--glow-x, 50%);
+  --foil-light-y: var(--glow-y, 50%);
+
+  // На фотографии гравировка делит плоскость с основным сюжетом.
+  .meme-card > & { --metal-strength: 0.8; }
+
+  &__metal {
+    width: 100%;
+    height: 100%;
+    mix-blend-mode: hard-light;
+    opacity: 0;
+
+    &[data-ready] {
+      opacity: calc(var(--foil-visible) * var(--metal-strength, 1));
+
+      + .holo-foil__engraving { display: none; }
+    }
+  }
+
+  // Резервное отражение для браузеров без WebGL и на время загрузки шейдера.
+  &__engraving {
+    mask: url('/assets/holo-engraving-mask.webp') center / 940px 940px luminance;
+    background:
+      radial-gradient(ellipse at var(--foil-light-x) var(--foil-light-y),
+        #fffce3a8, transparent 21%, #80808024 39%, #808080bd 85%),
+      repeating-linear-gradient(145deg,
+        #ff91d7, #8e8cff 6%, #4adfff 12%, #78ffcc 18%, #ffe485 24%, #ff91d7 30%);
+    background-size: 100% 100%, 175% 175%;
+    background-position: center, var(--foil-x) var(--foil-y);
+    mix-blend-mode: hard-light;
+    opacity: calc(var(--foil-visible) * var(--metal-strength, 1) * (0.6 + 0.35 * var(--foil-energy)));
+  }
+}
+
+.holo-glare {
+  // Подложка остаётся под лого. Сверху — непрерывный слой полированного лака.
+  &__bands {
+    background: linear-gradient(var(--foil-angle),
+      transparent 20%, #785eff33 26%, #219effbb 31%, #58ffd577 35%,
+      transparent 41% 47%, #ffac5c44 50%, #ff609a99 53%, #7566ff99 56%,
+      #51e7ff88 59%, #79ffb677 62%, #ffe99244 65%, transparent 69%);
+    background-size: 175% 175%;
+    background-position: var(--foil-cross-x) var(--foil-cross-y);
+    mix-blend-mode: overlay;
+    opacity: calc(var(--foil-visible) * (0.46 + var(--foil-energy) * 0.42));
+  }
+
+  &__light {
+    background: radial-gradient(ellipse 78% 69% at var(--glow-x) var(--glow-y),
+      #fffaeb 0%, #b8d4fe77 14%, #a4b3f311 37%, transparent 53%, #12112a88 100%);
+    mix-blend-mode: hard-light;
+    opacity: calc(var(--foil-visible) * (0.28 + 0.12 * var(--foil-energy)));
+  }
+
+  &__specular {
+    background: linear-gradient(var(--foil-angle),
+      transparent 32%, #ffc77508 39%, #ffcb8e33 44%, #ffeddb55 47%,
+      #fffff4cf 48.6%, #fbfdff55 49%, #bddcff44 51%, #87f1ff0a 58%, transparent 66%);
+    background-size: 240% 240%;
+    background-position: var(--foil-cross-x) var(--foil-cross-y);
+    mask-image: radial-gradient(ellipse 56% 53% at var(--glow-x) var(--glow-y),
+      #000 2%, #0009 34%, transparent 88%);
+    mix-blend-mode: screen;
+    opacity: calc(var(--foil-visible) * (0.37 + 0.39 * var(--foil-energy)));
+  }
+
+}
+
+.is-exporting {
+  .holo-foil,
+  .holo-glare { display: none !important; }
+}

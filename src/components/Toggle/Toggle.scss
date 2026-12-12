@@ -1,0 +1,64 @@
+@use 'variables' as *;
+
+.toggle {
+  // position локализует абсолютный нативный чекбокс: без него он утекал
+  // в containing block документа и добавлял странице общий скроллбар.
+  // Ряд тянется на всю ширину секции: подпись слева, тоггл придвинут
+  // в правый край (margin-left: auto).
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  cursor: pointer;
+  user-select: none;
+
+  &__input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__track {
+    position: relative;
+    flex: 0 0 34px;
+    // Тоггл придвинут в правый край ряда — текст остаётся слева.
+    margin-left: auto;
+    width: 34px;
+    height: 20px;
+    border-radius: $radius-pill;
+    background: var(--app-control-border);
+    transition: background $duration-swap $ease-out-quint;
+  }
+
+  &__thumb {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--app-control);
+    transition: transform $duration-swap $ease-out-quint;
+  }
+
+  // Трек идёт после подписи, поэтому это общий, а не соседний сиблинг:
+  // с `+` правила не срабатывали и тоггл не менял вид при включении.
+  &__input:checked ~ .toggle__track {
+    background: var(--app-accent);
+  }
+
+  &__input:checked ~ .toggle__track .toggle__thumb {
+    transform: translateX(14px);
+    background: var(--app-accent-contrast);
+  }
+
+  &__input:focus-visible ~ .toggle__track {
+    box-shadow: 0 0 0 2px var(--app-focus);
+  }
+
+  &__label {
+    font-size: $fs-input;
+    color: var(--app-text);
+  }
+}

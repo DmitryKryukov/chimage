@@ -1,0 +1,24 @@
+@use 'variables' as *;
+
+.optional-prefix {
+  &--hidden {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      max-width 0.45s $ease-out-quint,
+      opacity 0.45s $ease-out-quint,
+      transform 0.45s $ease-out-quint;
+
+    .optional-prefix-row:hover &,
+    &:focus-within {
+      max-width: var(--prefix-width, 0px);
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+.is-exporting .optional-prefix--hidden {
+  display: none;
+}

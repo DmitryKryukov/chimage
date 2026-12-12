@@ -1,0 +1,149 @@
+@use 'variables' as *;
+
+$toss: 1000ms;
+$dock: intro-dock 500ms $ease-out-quint $toss;
+$center-scale: 1.08;
+$settle: cubic-bezier(0.34, 0, 0.35, 1);
+$edge-in: 22%;
+$edge-out: 42%;
+$back-facing: ($edge-in + $edge-out) * 0.5;
+
+@media (prefers-reduced-motion: no-preference) {
+  .app[data-intro='loading'] > * { visibility: hidden; }
+
+  .app[data-intro='playing'] {
+    .sidebar {
+      --intro-offset: calc(100% + 2px);
+      animation: $dock backwards;
+    }
+
+    .cover-viewport {
+      min-width: 0;
+      overflow: visible;
+    }
+
+    // До выезда панели шаблон в центре окна. Его смещение и масштаб
+    // используют те же ключевые кадры и изинг, что и панель.
+    .cover-viewport__shift {
+      --intro-offset: #{$sidebar-width * 0.5};
+      --intro-scale: #{$center-scale};
+      animation: intro-rise $toss, intro-scale $toss, $dock;
+    }
+
+    .cover-viewport__stage {
+      perspective: max(2400px, var(--intro-depth));
+    }
+
+    .cover-viewport__tilt {
+      animation: intro-flip $toss, intro-focus $toss;
+
+      &::before,
+      &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        pointer-events: none;
+        opacity: 0;
+      }
+
+      // Лёгкий блик на лицевой стороне гаснет при посадке.
+      &::before {
+        border-radius: inherit;
+        background: linear-gradient(124deg, transparent 34%, #fff3 58%, transparent 73%);
+        animation: intro-light $toss;
+      }
+
+      // Обе стороны на одной плоскости. Меняем их строго на ребре, чтобы
+      // WebKit не показывал зеркальный текст при сведении вложенных 3D-слоёв.
+      &::after {
+        transform: scaleY(-1);
+        border-radius: 0 0 $cover-radius-top $cover-radius-top;
+        // Lighten заменяет чёрную заливку SVG только на обороте карточки.
+        background:
+          linear-gradient(#2c2e2d 0 0),
+          url('/src/assets/icons/chimage-logo.svg') center / 28% auto no-repeat,
+          linear-gradient(118deg, #e4e4e4, #f4f4f4 51%, #e5e5e5);
+        background-blend-mode: lighten, normal, normal;
+        animation: intro-back $toss steps(1, end);
+      }
+    }
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    translate: var(--intro-offset) min(100vh, 50vh + 50%);
+    animation-timing-function: cubic-bezier(0.29, 0.315, 0.235, 1);
+  }
+  48% { translate: var(--intro-offset) -5vh; animation-timing-function: cubic-bezier(0.46, 0, 0.65, 1); }
+  73% { translate: var(--intro-offset) 7px; animation-timing-function: $settle; }
+  88% { translate: var(--intro-offset) -1.5px; animation-timing-function: $settle; }
+  to { translate: var(--intro-offset) 0; }
+}
+
+@keyframes intro-scale {
+  from { scale: 0.94; animation-timing-function: cubic-bezier(0.32, 0.18, 0.28, 1); }
+  52% { scale: $center-scale + 0.016; animation-timing-function: $settle; }
+  74% { scale: $center-scale - 0.006; animation-timing-function: $settle; }
+  to { scale: $center-scale; }
+}
+
+// Фокус и поворот привязаны к одному кадру, когда виден весь логотип.
+@keyframes intro-focus {
+  from { filter: blur(4px); animation-timing-function: ease-in-out; }
+  11% { filter: blur(7px); animation-timing-function: cubic-bezier(0.46, 0, 0.76, 0.9); }
+  #{$back-facing}, to { filter: none; }
+}
+
+@keyframes intro-flip {
+  from {
+    transform: rotateZ(-5deg) rotateY(10deg) rotateX(0deg);
+    animation-timing-function: cubic-bezier(0.39, 0.08, 0.68, 0.365);
+  }
+  #{$edge-in} {
+    transform: rotateZ(-2.5deg) rotateY(5deg) rotateX(90deg);
+    animation-timing-function: cubic-bezier(0.31, 0.28, 0.655, 0.64);
+  }
+  #{$back-facing} {
+    transform: rotateZ(0deg) rotateY(0deg) rotateX(180deg);
+    animation-timing-function: cubic-bezier(0.345, 0.36, 0.69, 0.72);
+  }
+  #{$edge-out} {
+    transform: rotateZ(1deg) rotateY(-2deg) rotateX(270deg);
+    animation-timing-function: cubic-bezier(0.27, 0.575, 0.52, 1);
+  }
+  67% {
+    transform: rotateZ(0.5deg) rotateY(-1.2deg) rotateX(365.5deg);
+    animation-timing-function: $settle;
+  }
+  86% {
+    transform: rotateZ(-0.1deg) rotateY(0.2deg) rotateX(359.1deg);
+    animation-timing-function: $settle;
+  }
+  to { transform: rotateZ(0deg) rotateY(0deg) rotateX(360deg); }
+}
+
+@keyframes intro-back {
+  from { opacity: 0; }
+  #{$edge-in} { opacity: 1; }
+  #{$edge-out}, to { opacity: 0; }
+}
+
+@keyframes intro-light {
+  from, 52% { opacity: 1; }
+  #{$edge-in}, #{$edge-out} { opacity: 0; }
+  73% { opacity: 0.12; }
+  to { opacity: 0; }
+}
+
+@keyframes intro-dock {
+  from {
+    translate: var(--intro-offset) 0;
+    scale: var(--intro-scale, 1);
+  }
+  to {
+    translate: 0 0;
+    scale: 1;
+  }
+}

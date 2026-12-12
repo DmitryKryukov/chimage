@@ -1,0 +1,12 @@
+{
+  "type": "list",
+  "title": "Wasabi DS · 1.8.0",
+  "list": {
+    "items": [
+      { "prefix": "Core:", "text": "Обновили токены цветов" },
+      { "prefix": "UIKit:", "text": "Исправили отступы в Checkbox" },
+      { "prefix": "", "text": "Добавили иконки" }
+    ]
+  },
+  "image": { "mode": "upload", "platform": "android", "src": "/assets/meme-sample.png" }
+}

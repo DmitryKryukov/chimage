@@ -1,0 +1,23 @@
+export function fileToDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('Не удалось прочитать файл'));
+    reader.readAsDataURL(file);
+  });
+}
+
+export function isImageFile(file: File): boolean {
+  return file.type.startsWith('image/');
+}
+
+/**
+ * Единая точка валидации загружаемого файла: возвращает текст ошибки
+ * или null, если файл пригоден для карточки. Используют и зона загрузки
+ * (показывает ошибку), и карточка обложки (молча игнорирует).
+ */
+export function validateImageFile(file: File | undefined | null): string | null {
+  if (!file) return 'Файл не выбран';
+  if (!isImageFile(file)) return 'Нужен файл изображения — PNG, JPEG, GIF или WebP';
+  return null;
+}

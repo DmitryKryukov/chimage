@@ -1,0 +1,13 @@
+.paragraphs-editor {
+  &__input {
+    --field-rows: 3;
+    min-height: calc(3lh + 16px);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    cursor: text;
+
+    > div + div {
+      margin-top: 0.5em;
+    }
+  }
+}

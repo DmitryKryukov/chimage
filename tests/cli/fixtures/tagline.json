@@ -1,0 +1,11 @@
+{
+  "type": "tagline",
+  "title": "Wasabi Web · 2.0",
+  "tagline": {
+    "items": [
+      { "title": "Core:", "text": "Быстрое обновление." },
+      { "title": "Design:", "text": "Новые иллюстрации." }
+    ]
+  },
+  "image": { "mode": "placeholder", "platform": "web", "src": null }
+}

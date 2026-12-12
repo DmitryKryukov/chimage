@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chimage Editor — обложки для чейнджлогов</title>
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/google-sans-cyrillic.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/google-sans-latin.woff2" crossorigin />
+    <link rel="stylesheet" href="/fonts/google-sans.css" />
+    <script>
+      // До чтения черновика и первого рендера — тот же фон, что у редактора.
+      let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      try {
+        const saved = localStorage.getItem('chimage-editor-theme');
+        if (saved === 'dark' || saved === 'light') theme = saved;
+      } catch {}
+      document.documentElement.dataset.theme = theme;
+    </script>
+    <style>html[data-theme="dark"] { background-color: #1c1c1c }</style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

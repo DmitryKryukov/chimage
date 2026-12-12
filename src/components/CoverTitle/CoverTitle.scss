@@ -1,0 +1,44 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.cover-title {
+  width: $update-column-width;
+  // Заголовок занимает свободное место общей колонки до роста обложки.
+  flex: 0 0 auto;
+  min-height: $title-height;
+  padding: 48px 36px;
+
+  &__text {
+    display: block;
+    width: fit-content;
+    max-width: 1005px;
+    font-family: $font-cover;
+    font-size: 90px;
+    font-weight: 700;
+    // Тиражный заголовок: line-height = 0.9 — очень плотный шаг, базовая
+    // линий первой строки остаётся на месте за счёт text-box-trim (ниже).
+    line-height: 0.9;
+    letter-spacing: -0.9px;
+    font-variation-settings: 'GRAD' 100;
+    font-feature-settings: 'dlig' 1, 'onum' 1, 'pnum' 1;
+    color: $cover-text-color;
+    // Общая подложка приглушает текстуру за всем заголовком.
+    // Тень блока рисуется позади всех строк и не перекрывает соседние буквы.
+    background-color: $cover-bg;
+    box-shadow:
+      0 0 40px $cover-bg,
+      0 0 40px $cover-bg,
+      0 0 40px $cover-bg,
+      0 0 40px $cover-bg,
+      0 0 40px $cover-bg;
+
+    @include text-trim;
+
+    // Фоллбек без text-box-trim: ужатие line-height поднимает half-leading
+    // на (1.256 − 0.9) / 2 ≈ 0.178em и увело бы первую базовую линию вверх —
+    // компенсируем смягчением верхнего margin'а (миксин даёт −0.14em).
+    @supports not (text-box: trim-both cap alphabetic) {
+      margin-top: calc((1em - 0.72em) / -2 + 0.178em);
+    }
+  }
+}

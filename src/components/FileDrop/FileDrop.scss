@@ -1,0 +1,121 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+.file-drop {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  &__zone {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    // Приниматель картинки держит соотношение 16×9 всегда: нет скачков
+    // при появлении превью или смене режима картинки.
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    padding: 12px;
+    border-radius: $radius-track;
+    background: var(--app-control);
+    cursor: pointer;
+    transition: background $duration-leave $ease-out-quint;
+
+    // Hover/drag — фон тот же, что у кнопки «Добавить пункт»: заливка поля,
+    // затенённая примесью цвета текста (светлее в тёмной теме — смесь идёт
+    // к --app-text). Обводки в зоне больше нет.
+    &:hover,
+    &--over {
+      background: color-mix(in srgb, var(--app-control) 86%, var(--app-text));
+      @include state-instant;
+    }
+
+    &:active {
+      background: color-mix(in srgb, var(--app-control) 72%, var(--app-text));
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__hint {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: $fs-body;
+    text-wrap: pretty;
+    line-height: 1.5;
+    text-align: center;
+    color: var(--app-muted);
+  }
+
+  // Иллюстрация зоны загрузки (Figma 849:29211): глянцевая картинка вместо
+  // прежнего SVG-глифа. Размер тот же, что был у глифа, — 48×48.
+  &__hint-icon {
+    display: block;
+    width: 48px;
+    height: 48px;
+    user-select: none;
+  }
+
+  &__preview {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    border-radius: $radius-control;
+  }
+
+  &__error {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    font-size: $fs-body;
+    line-height: 1.4;
+    color: var(--app-danger);
+  }
+
+  // Кнопка удаления картинки внутри зоны: абсолютный правый верхний угол,
+  // размеры и hover синхронизированы с иконками-корзинками в каркасах строк
+  // (та же геометрия 28×28, радиус $radius-control, muted → danger).
+  &__remove {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: $radius-control;
+    // Менее контрастный к фону — как корзины строк в редакторе.
+    color: color-mix(in srgb, var(--app-muted) 55%, var(--app-panel));
+    background: transparent;
+    transition:
+      color $duration-leave $ease-out-quint,
+      background $duration-leave $ease-out-quint,
+      transform $duration-leave $ease-out-quint;
+
+    &:hover {
+      color: var(--app-danger);
+      background: rgba(194, 69, 47, 0.1);
+      @include state-instant;
+    }
+
+    &:active {
+      @include press-scale(0.94);
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+  }
+
+  &__input {
+    display: none;
+  }
+}

@@ -1,0 +1,50 @@
+@use 'variables' as *;
+@use 'sass:math';
+
+.meme-frame {
+  &__hit-area { pointer-events: auto; }
+  &__input { display: none; }
+  &__surface {
+    --placeholder-bg-zoom: 1;
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  }
+}
+
+.meme-card {
+  cursor: pointer;
+
+  // Фон и гравировка используют один transform, включая плавный возврат.
+  &__placeholder-bg-plane {
+    position: absolute;
+    inset: 0;
+    transform: translate(var(--depth-x, 0px), var(--depth-y, 0px)) scale(var(--placeholder-bg-zoom));
+
+    .holo-foil {
+      // Свет остаётся под указателем, хотя сама большая плоскость смещается.
+      --foil-light-x: calc(50% + ((var(--glow-x, 50%) - 50%) * #{math.div($card-width * math.cos($card-tilt) - $card-height * math.sin($card-tilt), $placeholder-size)} - var(--depth-x, 0px)) / var(--placeholder-bg-zoom));
+      --foil-light-y: calc(50% + ((var(--glow-y, 50%) - 50%) * #{math.div($card-height * math.cos($card-tilt) - $card-width * math.sin($card-tilt), $placeholder-size)} - var(--depth-y, 0px)) / var(--placeholder-bg-zoom));
+    }
+  }
+
+  &__placeholder-logo {
+    transform: translate(calc(var(--depth-x, 0px) * 0.5), calc(var(--depth-y, 0px) * 0.5));
+  }
+}
+
+// Hover не меняет PNG, даже если экспорт запущен до окончания возврата.
+.is-exporting .meme-frame {
+  &__surface::before { content: none; }
+
+  &__surface,
+  .meme-card__placeholder-bg-plane,
+  .meme-card__placeholder-logo {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meme-frame__surface,
+  .meme-card__placeholder-bg-plane,
+  .meme-card__placeholder-logo { transform: none !important; }
+}

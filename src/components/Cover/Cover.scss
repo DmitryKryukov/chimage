@@ -1,0 +1,70 @@
+@use '../NoiseLayer/NoiseLayer';
+@use '../PatternLayer/PatternLayer';
+@use 'variables' as *;
+
+.cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: $cover-width;
+  background: $cover-bg;
+  border-radius: $cover-radius-top $cover-radius-top 0 0;
+  overflow: hidden;
+  color: $cover-text-color;
+
+  &__update {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: $update-column-width;
+    min-height: $title-height + $text-min-height;
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    justify-content: flex-end;
+    width: $update-column-width;
+    min-height: 0;
+    padding: 0 40px $text-padding-bottom;
+  }
+}
+
+.inline-text {
+  position: relative;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  border-radius: 6px;
+
+  &--inline {
+    display: inline;
+    white-space: pre-wrap;
+  }
+}
+
+.optional-prefix {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+
+  &__content {
+    display: inline-block;
+    width: max-content;
+    white-space: nowrap;
+
+    .inline-text { white-space: pre; }
+  }
+
+  &__space { white-space: pre; }
+}
+
+.cover-entity {
+  display: grid;
+  grid-template-rows: 1fr;
+
+  &__clip { min-height: 0; }
+}

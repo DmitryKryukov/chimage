@@ -1,0 +1,56 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+// Близнец .mode-switch: та же кнопка-глиф шапки, но одна — действие сброса.
+.reset-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: $radius-control;
+  background: var(--app-control);
+  transition:
+    background $duration-leave $ease-out-quint,
+    transform $duration-leave $ease-out-quint;
+
+  &:hover {
+    background: var(--app-border);
+    @include state-instant;
+  }
+
+  &:active {
+    // Сжатие кнопки не мешает обороту глифа: они живут на разных элементах.
+    @include press-scale(0.94);
+    @include state-instant;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: $fs-title;
+    line-height: 1;
+    color: var(--app-text);
+  }
+
+  // Полный оборот глифа по часовой стрелке при каждом нажатии.
+  &__icon--spin {
+    animation: reset-switch-spin 0.45s $ease-out-quint;
+  }
+}
+
+@keyframes reset-switch-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}

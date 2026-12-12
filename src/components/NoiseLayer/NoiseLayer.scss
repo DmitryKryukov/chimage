@@ -1,0 +1,19 @@
+.cover__noise {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 4;
+  opacity: 0.38;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+
+  &-tile {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2400px;
+    height: 2400px;
+    transform: translate(-50%, -50%) rotate(-45deg);
+    background: url('/assets/noise.png') repeat 0 0 / 470px 470px;
+  }
+}

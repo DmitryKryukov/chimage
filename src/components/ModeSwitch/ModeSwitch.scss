@@ -1,0 +1,59 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+// Близнец .theme-switch: та же кнопка-глиф шапки, плюс состояние «включено».
+.mode-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: $radius-control;
+  background: var(--app-control);
+  transition:
+    background $duration-leave $ease-out-quint,
+    transform $duration-leave $ease-out-quint;
+
+  &:hover {
+    background: var(--app-border);
+    @include state-instant;
+  }
+
+  &:active {
+    @include press-scale(0.94);
+    @include state-instant;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // JSON-режим включён — кнопка горит вместе с акцентом CTA.
+  &[aria-pressed='true'] {
+    background: var(--app-accent);
+    color: var(--app-accent-contrast);
+
+    &:hover {
+      background: var(--app-accent);
+      opacity: 0.88;
+    }
+  }
+
+  // Сетка, а не flex: оба глифа лежат в одной ячейке и меняются кросс-фейдом.
+  &__icon {
+    display: grid;
+    place-items: center;
+    font-size: $fs-title;
+    line-height: 1;
+    color: var(--app-text);
+  }
+
+  &__glyph {
+    @include glyph-swap;
+  }
+
+  &[aria-pressed='true'] &__icon {
+    color: var(--app-accent-contrast);
+  }
+}

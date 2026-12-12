@@ -1,0 +1,59 @@
+@use 'mixins' as *;
+@use 'variables' as *;
+
+.template-switcher {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid transparent;
+  border-radius: $radius-track;
+  background: var(--app-control);
+  // Панель активного сегмента можно тащить; горизонтальный жест не должен
+  // отбирать у страницы вертикальный скролл.
+  touch-action: pan-y;
+
+  // Во время драга трек целиком показывает хват.
+  &[data-drag] &__option {
+    cursor: grabbing;
+  }
+
+  // Скользящий индикатор выбранного сегмента.
+  &__thumb {
+    @include segmented-thumb;
+  }
+
+  &__option {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-height: 32px;
+    padding: 8px 6px;
+    border-radius: $radius-segment;
+    font-size: $fs-label;
+    color: var(--app-muted);
+    transition: color $duration-leave $ease-out-quint;
+
+    // Hover тонирует неактивный сегмент: под панелью базовая подпись
+    // активного сегмента всё равно не видна.
+    &:not(.template-switcher__option--active):hover {
+      color: var(--app-text);
+      @include state-instant;
+    }
+
+    &:active {
+      @include state-instant;
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    &--active {
+      // Видимая подпись активного сегмента живёт в панели (клон обрезается
+      // её формой); базовая остаётся неактивной — она видна, пока панель
+      // едет мимо. Активный сегмент — это и есть панель: хватай и тяни.
+      cursor: grab;
+    }
+  }
+}

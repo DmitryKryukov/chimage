@@ -1,0 +1,50 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.plaintext-block {
+  --entity-gap: 17px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--entity-gap);
+  width: $text-content-width;
+  font-family: $font-cover;
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 40px;
+  color: $cover-text-color;
+
+  &__subheader {
+    display: block;
+    font-variation-settings: 'GRAD' 200;
+
+    @include text-trim;
+  }
+
+  &__text {
+    font-variation-settings: 'GRAD' 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    // Интервал между базовыми линиями — 40px внутри абзаца и 60px между абзацами.
+    --paragraph-gap: 20px;
+    @supports (text-box: trim-both cap alphabetic) and (height: 1cap) {
+      --paragraph-gap: calc(20px + 1lh - 1cap);
+
+      > div { text-box: trim-both cap alphabetic; }
+    }
+
+    > div + div { margin-top: var(--paragraph-gap); }
+
+    &[data-empty='true']::after {
+      position: absolute;
+      inset: 0;
+      @include text-trim;
+    }
+  }
+}
+
+// В снимке пустые абзацы уже удалены вместе с их отступами.
+.is-exporting .plaintext-block__subheader-entity--empty,
+.is-exporting .plaintext-block__text:empty {
+  display: none;
+}

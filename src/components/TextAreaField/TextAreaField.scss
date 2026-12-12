@@ -1,0 +1,46 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.text-area-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  &__label {
+    font-size: $fs-body;
+    color: var(--app-muted);
+
+    // Подпись для скринридеров: без видимого текста, но доступное имя на месте.
+    &--hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  &__input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: $radius-control;
+    background: var(--app-control);
+    font-size: $fs-input;
+    line-height: 1.45;
+    // Ручка ресайза убрана: высота следует за числом строк в контенте.
+    resize: none;
+    overflow: hidden;
+    outline: none;
+
+    @supports (field-sizing: content) {
+      field-sizing: content;
+      // JS-версия задаёт высоту по scrollHeight без двух пикселей границы.
+      padding-block: 7px;
+      min-height: calc(var(--field-rows) * 1lh + 16px);
+    }
+
+    @include field-feedback;
+  }
+}

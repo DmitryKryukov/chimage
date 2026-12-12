@@ -1,0 +1,64 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.bullets-list {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  // Зазор для схлопывания слота при добавлении/удалении строки (CoverEntity).
+  --entity-gap: 44px;
+
+  // Строка — грид-слот CoverEntity (анимирует высоту), её ряд живёт в клипе.
+  .cover-entity__clip {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  &__star {
+    flex: 0 0 23px;
+    width: 23px;
+    height: 23px;
+    // Inline-ромбик (BulletStarGlyph) красится currentColor: цвет строки
+    // течёт в глиф — заглушка светлеет вместе с текстом.
+    color: $cover-text-color;
+    user-select: none;
+  }
+
+  &__text {
+    display: block;
+    width: 962px;
+    margin: 0;
+    font-family: $font-cover;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 40px;
+    letter-spacing: 0;
+    font-variation-settings: 'GRAD' 40;
+    color: $cover-text-color;
+
+    @include text-trim;
+  }
+
+  &__prefix {
+    font-weight: 700;
+  }
+
+  // Пункт без текста — в цвете плейсхолдера: строка остаётся заглушкой,
+  // ромбик тускнеет тем же серым, что и текст.
+  &__item--blank &__prefix,
+  &__item--blank &__content,
+  &__item--blank &__star {
+    color: var(--app-muted);
+  }
+}
+
+// Экспорт PNG: пустой пункт-заглушка (только плейсхолдеры) уходит из картинки
+// целиком — вместе со звездой и слотом префикса, чтобы строка не оставляла
+// пустую прослойку.
+.is-exporting .bullets-list__item--empty {
+  display: none;
+}

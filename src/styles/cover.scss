@@ -1,0 +1,8 @@
+// Один порядок каскада для редактора и статического рендера.
+@use '../components/Cover/Cover';
+@use '../components/CoverTitle/CoverTitle';
+@use '../components/MemeFrame/MemeFrame';
+@use '../components/BulletsList/BulletsList';
+@use '../components/PlaintextBlock/PlaintextBlock';
+@use '../components/TaglineBlock/TaglineBlock';
+@use '../components/TextBlock/TextBlock';

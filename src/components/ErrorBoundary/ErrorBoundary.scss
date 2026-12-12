@@ -1,0 +1,40 @@
+@use 'variables' as *;
+
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--app-danger);
+  border-radius: $radius-track;
+  background: var(--app-control);
+
+  &__title {
+    margin: 0;
+    font-size: $fs-input;
+    color: var(--app-danger);
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: $fs-body;
+    color: var(--app-muted);
+    line-height: 1.45;
+  }
+
+  &__retry {
+    align-self: flex-start;
+    min-height: 30px;
+    padding: 6px 12px;
+    border: 1px solid var(--app-control-border);
+    border-radius: $radius-control;
+    background: var(--app-control);
+    font-size: $fs-body;
+    color: var(--app-text);
+
+    &:focus-visible {
+      outline: 2px solid var(--app-focus);
+      outline-offset: 1px;
+    }
+  }
+}

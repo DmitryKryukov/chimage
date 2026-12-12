@@ -1,0 +1,213 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// Метрики кодового поля: от них зависят и подсветка, и номера строк.
+// Gutter рассчитан на три цифры (документ до 999 строк) — с запасом под
+// 10px-моноширинный номер и воздух до текста.
+$json-font-size: 12px;
+$json-line-height: $json-font-size * 1.55;
+$json-gutter: 24px;
+
+.json-editor {
+  // Растягивание в полный рост: секция-владелец flexible, поле — во весь остаток.
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+
+  // Единый «колодец» поля: подсветка и прозрачная textarea лежат друг на друге.
+  &__code {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 1px solid transparent;
+    border-radius: $radius-control;
+    background: var(--app-control);
+    overflow: hidden;
+    transition: border-color $duration-leave $ease-out-quint;
+
+    &:focus-within {
+      @include focus-ring;
+    }
+
+    // Невалидный JSON: красный штрих самого поля, ошибка — под ним.
+    &--invalid {
+      border-color: var(--app-danger);
+    }
+  }
+
+  // Номера строк: отдельный слой слева. Нативно не скроллится — вертикаль
+  // приходит из слоя подсветки, поэтому переносы внутри
+  // строки не создают новых номеров.
+  &__gutter {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: $json-gutter;
+    overflow: hidden;
+    pointer-events: none;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    color: var(--app-muted);
+  }
+
+  // Позиция по вертикали приходит из слоя подсветки:
+  // переносы внутри строки не создают новых номеров.
+  &__line-number {
+    position: absolute;
+    top: 0;
+    right: 4px;
+    height: $json-line-height;
+    line-height: $json-line-height;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__gutter-content {
+    position: absolute;
+    inset: 0;
+  }
+
+  // Общие метрики обоих слоёв: любое расхождение шрифта/паддинга/переносов
+  // сдвигает цвет относительно каретки.
+  &__highlight,
+  &__input {
+    margin: 0;
+    padding: 10px 12px;
+    padding-left: $json-gutter;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: $json-font-size;
+    line-height: 1.55;
+    tab-size: 2;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+    box-sizing: border-box;
+  }
+
+  // Слой подсветки: тот же текст, но с токенами Prism. Скроллбар прозрачный —
+  // он только резервирует ширину, чтобы переносы совпадали с textarea.
+  &__highlight {
+    position: absolute;
+    inset: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    pointer-events: none;
+    color: var(--app-text);
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-thumb {
+      background: transparent;
+    }
+
+    code {
+      font: inherit;
+      white-space: inherit;
+      overflow-wrap: inherit;
+      word-break: inherit;
+    }
+  }
+
+  // Нативная textarea сверху: текст прозрачный, поэтому виден слой подсветки;
+  // каретка, выделение, ввод и скролл остаются браузерными. Resize убран.
+  &__input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    resize: none;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: transparent;
+    caret-color: var(--app-text);
+    outline: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--app-control-border) transparent;
+
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: $radius-pill;
+      background: var(--app-control-border);
+      background-clip: padding-box;
+
+      &:hover {
+        background: var(--app-muted);
+        background-clip: padding-box;
+      }
+    }
+
+    &::selection {
+      background: color-mix(in srgb, var(--app-focus) 30%, transparent);
+      color: transparent;
+    }
+  }
+
+  // Шеврон живёт над прозрачной textarea и привязан к строке src в слое
+  // подсветки: сразу после свёрнутого значения; при раскрытии остаётся на
+  // том же месте при прокрутке.
+  &__fold {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    // Непрозрачный фон маскирует base64, когда строка раскрыта: кнопка
+    // остаётся на месте свёрнутой подписи и читается как оверлей.
+    background: var(--app-control);
+    color: var(--app-muted);
+    cursor: pointer;
+    transition:
+      color $duration-leave $ease-out-quint,
+      background-color $duration-leave $ease-out-quint;
+
+    &:hover {
+      color: var(--app-text);
+      background: color-mix(in srgb, var(--app-text) 10%, var(--app-control));
+    }
+
+    &:focus-visible {
+      @include focus-ring;
+    }
+
+    svg {
+      display: block;
+      transition: transform $duration-leave $ease-out-quint;
+    }
+
+    &--open svg {
+      transform: rotate(90deg);
+    }
+  }
+
+  &__error {
+    margin: 0;
+    font-size: $fs-body;
+    line-height: 1.4;
+    color: var(--app-danger);
+  }
+}

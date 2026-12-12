@@ -1,0 +1,37 @@
+.inline-text {
+  cursor: text;
+
+  &[data-empty='true']::after {
+    content: attr(data-placeholder);
+    white-space: nowrap;
+    color: var(--app-muted);
+    pointer-events: none;
+    user-select: none;
+    opacity: 0.75;
+  }
+
+  &[data-empty='true'] > br:only-child {
+    display: none;
+  }
+
+  &:hover {
+    background: rgba(122, 162, 255, 0.12);
+    box-shadow: 0 0 0 4px rgba(122, 162, 255, 0.12);
+  }
+
+  &:focus {
+    background: rgba(122, 162, 255, 0.16);
+    box-shadow: 0 0 0 4px rgba(122, 162, 255, 0.16);
+  }
+}
+
+// Плейсхолдеры и подсветка редактирования не должны попадать в экспорт.
+.is-exporting .inline-text[data-empty='true']::after {
+  content: none;
+}
+
+.is-exporting .inline-text:hover,
+.is-exporting .inline-text:focus {
+  background: transparent;
+  box-shadow: none;
+}

@@ -1,0 +1,47 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+.tagline-block {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  // Зазор для схлопывания слота при добавлении/удалении строки (CoverEntity).
+  --entity-gap: 44px;
+
+  &__caption {
+    display: block;
+    width: $text-content-width;
+    margin: 0;
+    font-family: $font-cover;
+    font-size: 64px;
+    font-weight: 500;
+    line-height: 66px;
+    letter-spacing: 0;
+    font-variation-settings: 'GRAD' 40;
+    color: $cover-text-color;
+
+    @include text-trim;
+  }
+
+  // Строка без текста — в цвете плейсхолдера (заглушка, канон буллитов).
+  &__item--blank &__caption-prefix,
+  &__item--blank &__caption-text {
+    color: var(--app-muted);
+  }
+
+  &__caption-prefix {
+    font-weight: 700;
+    font-variation-settings: 'GRAD' 120;
+  }
+
+
+}
+
+// Экспорт PNG: пустая строка-заглушка (только плейсхолдеры) уходит из картинки
+// целиком — вместе со слотом заголовка, чтобы строка не оставляла пустую прослойку.
+.is-exporting .tagline-block__item--empty {
+  display: none;
+}

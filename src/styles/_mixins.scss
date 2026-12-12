@@ -1,0 +1,145 @@
+@use 'variables' as *;
+
+// Обрезка боксов по кап-хайту и базовой линии — как «text-box-trim» в Figma.
+// Браузеры без поддержки получают близкую по метрикам подгонку через line-height.
+@mixin text-trim {
+  text-box: trim-both cap alphabetic;
+
+  @supports not (text-box: trim-both cap alphabetic) {
+    margin-top: calc((1em - var(--trim-cap-ratio, 0.72em)) / -2);
+    margin-bottom: calc((1em - var(--trim-cap-ratio, 0.72em)) / -2);
+  }
+}
+
+@mixin focus-ring {
+  // Единый фокус оболочки — 2px outline цвета «чернил»: чистый чёрный
+  // в светлой теме, чистый белый в тёмной (наследуется от --app-ink).
+  outline: 2px solid var(--app-ink);
+}
+
+@mixin field-feedback {
+  transition: border-color $duration-swap $ease-out-quint, outline-offset $duration-swap $ease-out-quint;
+
+  &:hover:not(:focus) {
+    border-color: var(--app-control-border);
+  }
+
+  &:focus {
+    @include focus-ring;
+    outline-offset: 1px;
+  }
+}
+
+// Вход в состояние (Hover/Press) — мгновенный; возврат к Idle анимируется
+// базовым transition'ом элемента (0.3s ease-out-quint).
+@mixin state-instant {
+  transition: none;
+}
+
+// Тактильное нажатие: еле заметное сжатие на входе (:active — мгновенный по
+// контракту state-instant, возврат анимирует базовый transition с transform).
+// Движение сознательно отключается при prefers-reduced-motion: оно скорее
+// отвлекает, чем сообщает — для этих случаев сжатие не нужно.
+@mixin press-scale($amount: 0.96) {
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale($amount);
+  }
+}
+
+// Кросс-фейд глифов-переключателей через блюр: оба глифа стопкой в одной
+// ячейке сетки (__icon — grid), активный проявляется из блюра, погасший
+// уходит в блюр. Transition (не keyframes) — смену можно прерывать
+// на середине, в том числе при быстрых переключениях.
+@mixin glyph-swap {
+  grid-area: 1 / 1;
+  display: flex;
+  opacity: 0;
+  transform: scale(0.85);
+  filter: blur(3px);
+  transition:
+    opacity $duration-swap $ease-out-quint,
+    transform $duration-swap $ease-out-quint,
+    filter $duration-swap $ease-out-quint;
+
+  &--active {
+    opacity: 1;
+    transform: none;
+    filter: blur(0px);
+  }
+}
+
+// Скользящий индикатор сегментированного контрола: равные сегменты,
+// индекс и количество приезжают из хука useSegmentedThumb как
+// --seg-index / --seg-count. Драг панели к соседнему сегменту приезжает
+// как --thumb-drag в пикселях. Позиция едет обычным ease-out-quint (без
+// перелётов), «резиновая» только высота: её рисует тот же хук через
+// --thumb-squash — волна по синусоиде при переключении, ландшафт
+// «сегмент-межа» при драге и возврат после отпускания.
+// Панель — рамка над базовыми подписями: она обрезает своей формой клон
+// подписей в цвете акцента, а под ней лежат неактивные подписи сегментов.
+@mixin segmented-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px - 4px * (var(--seg-count, 2) - 1)) / var(--seg-count, 2));
+  border-radius: $radius-segment;
+  background: var(--app-accent);
+  // Панель выше базовых подписей — её форма обрезает клон.
+  overflow: hidden;
+  z-index: 2;
+  transform: translateX(calc(var(--seg-index, 0) * (100% + 4px) + var(--thumb-drag, 0px)));
+  // Высота — отдельная ось движения (значение помпует хук), поэтому живёт
+  // в независимом scale и не мешает translateX.
+  scale: 1 var(--thumb-squash, 1);
+  transform-origin: center;
+  transition: transform $duration-leave $ease-out-quint;
+  pointer-events: none;
+
+  // Драг: панель идёт 1:1 за указателем, без инерции транзишна.
+  &[data-drag] {
+    transition: none;
+  }
+
+  &[data-drag] &-shift {
+    transition: none;
+  }
+
+  // «Окно» клонов подписей: повторяет шаг панели в обратную сторону, поэтому
+  // подписи стоят на месте, а панель скользит по ним как рамка. Проценты
+  // в calc — ширина самой панели: контр-шаг совпадает с её шагом до пикселя.
+  // Переход тот же, что у панели: контр-шаг всегда зеркален её движению
+  // (а на драге — мгновенный, как и сама панель).
+  // Обратная величина scale компенсирует сжатие панели по высоте:
+  // текст клона всегда остаётся натурального размера.
+  &-shift {
+    position: absolute;
+    inset: 0;
+    transform: translateX(calc(-1 * (var(--seg-index, 0) * (100% + 4px) + var(--thumb-drag, 0px))));
+    scale: 1 calc(1 / var(--thumb-squash, 1));
+    transition: transform $duration-leave $ease-out-quint;
+  }
+
+  // Ряд клонов: та же сетка, что у сегментов трека (ширина — от ширины панели).
+  &-labels {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: calc(var(--seg-count, 2) * 100% + (var(--seg-count, 2) - 1) * 4px);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 4px;
+  }
+
+  &-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 6px;
+    font-size: $fs-label;
+    text-align: center;
+    color: var(--app-accent-contrast);
+  }
+}
