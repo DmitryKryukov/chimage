@@ -28,7 +28,7 @@ export function CardLayout({ image, hoverProps, surfaceRef, cardProps, foil, gla
                   </div>
                 </div>
                 <div className={`meme-card__logo-plane meme-card__logo-plane--${image.platform}`} aria-hidden="true">
-                  <img className="meme-card__placeholder-logo" src={`/assets/placeholder-logo-${image.platform}.png`}
+                  <img className="meme-card__placeholder-logo" src={`./assets/placeholder-logo-${image.platform}.png`}
                     alt="" draggable={false} />
                 </div>
               </>

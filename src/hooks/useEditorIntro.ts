@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
+import { COVER_TEXTURES, decodeAsset, fontsReady } from '../utils/assets';
 import { takeFirstVisit } from '../utils/editorIntro';
 
 export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
@@ -22,14 +23,12 @@ export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
     const finish = () => {
       if (signal.aborted) return;
       controller.abort();
-      clearTimeout(timeout);
       delete app.dataset.intro;
       app.style.removeProperty('--intro-depth');
       app.inert = false;
     };
     const play = () => {
       if (signal.aborted || app.dataset.intro !== 'loading') return;
-      clearTimeout(timeout);
       if (document.hidden) {
         document.addEventListener('visibilitychange', play, { once: true, signal });
         return;
@@ -52,11 +51,15 @@ export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
     window.addEventListener('keydown', finish, { capture: true, signal });
     window.addEventListener('pointerdown', finish, { capture: true, signal });
 
-    // На холодном старте даём картинке и шрифту собраться до броска.
-    // Медленная сеть не должна надолго оставлять холст пустым.
-    const timeout = window.setTimeout(play, 300);
+    // Бросок — только когда карточка целиком готова к отрисовке: шрифты,
+    // картинка кота и все текстуры лежат в декодированном виде, иначе
+    // подгрузка рвёт поворот посреди анимации. Отказ ассета — тоже готовность,
+    // а если сеть встанет намертво, первый клик или клавиша открывают
+    // редактор сразу, без анимации.
     const images = Array.from(cover.querySelectorAll('img'), image => image.decode());
-    void Promise.allSettled([document.fonts.ready, ...images]).then(play);
+    const textures = [...COVER_TEXTURES, 'holo-engraving-mask.webp']
+      .map(name => decodeAsset(`./assets/${name}`));
+    void Promise.allSettled([fontsReady(), ...images, ...textures]).then(play);
     return finish;
   }, [coverRef]);
 
