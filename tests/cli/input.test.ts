@@ -54,6 +54,17 @@ test('подстановки, опечатки, явная пустота, ми�
   assert.equal(plain.state.plaintext.paragraphs[0].text, 'Абзац');
 });
 
+test('старые пути к образцу в JSON разрешаются в WebP без PNG в сборке', async t => {
+  const { cwd } = sandbox(t);
+  const file = join(cwd, 'cover.json');
+  const doc = JSON.parse(readFileSync(fixture('list'), 'utf8'));
+  for (const prefix of ['/', './', '']) {
+    doc.image.src = prefix + 'assets/meme-sample.png';
+    writeFileSync(file, JSON.stringify(doc));
+    assert.equal((await readDocument(file, true, false)).state.image.src, './assets/meme-sample.webp');
+  }
+});
+
 test('image.file разрешается от JSON. Поддерживаются статические PNG, JPEG и WebP и полный data URL', async t => {
   const { cwd } = sandbox(t);
   mkdirSync(join(cwd, 'art'));

@@ -1,6 +1,6 @@
 import { getFontEmbedCSS } from 'html-to-image';
 import { prepareCover, rasterizeCover, toPngBlob, type PreparedCover } from './utils/coverRaster';
-import { COVER_TEXTURES } from './utils/assets';
+import { COVER_TEXTURES, decodeCoverTexture } from './utils/assets';
 import './styles/cover.scss';
 import './styles/render.scss';
 
@@ -20,14 +20,11 @@ const root = document.getElementById('root')!;
 async function loadResources() {
   const faces = Array.from(document.fonts).filter(face => face.family.replace(/["']/g, '') === 'Google Sans');
   if (!faces.length) throw new Error('Не найдены шрифты Google Sans');
-  const textures = COVER_TEXTURES;
   await Promise.all([
     ...faces.map(face => face.load().catch(() => { throw new Error('Не загружен шрифт Google Sans'); })),
-    ...textures.map(async name => {
-      const image = new Image();
-      image.src = './assets/' + name;
-      await image.decode().catch(() => { throw new Error('Не загружена текстура ' + name); });
-    }),
+    ...COVER_TEXTURES.map(name => decodeCoverTexture(name).catch(() => {
+      throw new Error('Не загружена текстура ' + name);
+    })),
   ]);
 }
 

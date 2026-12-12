@@ -60,6 +60,8 @@ export function useCardHover(depthEnabled: boolean) {
     canvas.addEventListener('webglcontextlost', lost);
     canvas.addEventListener('webglcontextrestored', init);
     mask.onload = init;
+    // Используем тот же запрос, что и резервная CSS-маска.
+    mask.crossOrigin = 'anonymous';
     mask.src = './assets/holo-engraving-mask.webp';
     return () => {
       mask.onload = null;

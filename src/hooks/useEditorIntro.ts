@@ -1,6 +1,8 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
-import { COVER_TEXTURES, decodeAsset, fontsReady } from '../utils/assets';
+import { COVER_TEXTURES, decodeCoverTexture } from '../utils/assets';
 import { takeFirstVisit } from '../utils/editorIntro';
+
+const INTRO_LOAD_TIMEOUT_MS = 4_000;
 
 export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
   const appRef = useRef<HTMLDivElement>(null);
@@ -23,12 +25,14 @@ export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
     const finish = () => {
       if (signal.aborted) return;
       controller.abort();
+      clearTimeout(timeout);
       delete app.dataset.intro;
       app.style.removeProperty('--intro-depth');
       app.inert = false;
     };
     const play = () => {
       if (signal.aborted || app.dataset.intro !== 'loading') return;
+      clearTimeout(timeout);
       if (document.hidden) {
         document.addEventListener('visibilitychange', play, { once: true, signal });
         return;
@@ -51,15 +55,13 @@ export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
     window.addEventListener('keydown', finish, { capture: true, signal });
     window.addEventListener('pointerdown', finish, { capture: true, signal });
 
-    // Бросок — только когда карточка целиком готова к отрисовке: шрифты,
-    // картинка кота и все текстуры лежат в декодированном виде, иначе
-    // подгрузка рвёт поворот посреди анимации. Отказ ассета — тоже готовность,
-    // а если сеть встанет намертво, первый клик или клавиша открывают
-    // редактор сразу, без анимации.
+    // Если загрузка затянулась, открываем редактор без броска.
+    const timeout = window.setTimeout(finish, INTRO_LOAD_TIMEOUT_MS);
+    // Браузер выберет части Google Sans по unicode-range текста обложки.
+    const fonts = document.fonts.load('16px "Google Sans"', cover.textContent ?? '');
     const images = Array.from(cover.querySelectorAll('img'), image => image.decode());
-    const textures = [...COVER_TEXTURES, 'holo-engraving-mask.webp']
-      .map(name => decodeAsset(`./assets/${name}`));
-    void Promise.allSettled([fontsReady(), ...images, ...textures]).then(play);
+    const textures = COVER_TEXTURES.map(decodeCoverTexture);
+    void Promise.allSettled([fonts, ...images, ...textures]).then(play);
     return finish;
   }, [coverRef]);
 
