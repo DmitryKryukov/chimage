@@ -3,6 +3,7 @@ import { useCoverDispatch, useCoverHistoryCommands, useCoverHistoryRevision } fr
 import type { CoverState } from '../types/cover';
 import { coverToJson, jsonToCover } from '../utils/coverJson';
 import { typografCover } from '../utils/coverTypography';
+import { coverErrorMessage } from '../utils/coverErrors';
 import { foldSrc, foldedLabel, isDataImage, readSrc } from '../utils/jsonImageFold';
 import { useStableCallback } from './useStableCallback';
 
@@ -103,9 +104,7 @@ export function useCoverJsonDraft(state: CoverState) {
         setDraft(displayedJson(next, preferFoldedRef.current && isDataImage(next.image.src)));
       }
     } catch (parseError: unknown) {
-      setError(
-        parseError instanceof Error ? parseError.message : 'Не удалось разобрать конфиг',
-      );
+      setError(coverErrorMessage(parseError));
     }
   };
 
@@ -166,7 +165,7 @@ export function useCoverJsonDraft(state: CoverState) {
       setDraft(displayedJson(next, preferFoldedRef.current));
       setError(null);
     } catch (parseError: unknown) {
-      setError(parseError instanceof Error ? parseError.message : 'Не удалось разобрать конфиг');
+      setError(coverErrorMessage(parseError));
     }
   };
 

@@ -3,6 +3,7 @@ import type { CoverAction, CoverState } from '../types/cover';
 import { fileToDataUrl, validateImageFile } from '../utils/image';
 import { decodeCardImage } from '../utils/assets';
 import { jsonFileToCover } from '../utils/coverJson';
+import { coverErrorMessage } from '../utils/coverErrors';
 import { useStableCallback } from './useStableCallback';
 import { useShowError } from '../components/ErrorToasts/ErrorToasts';
 
@@ -29,8 +30,8 @@ export function useFileImport(cover: CoverState, dispatch: Dispatch<CoverAction>
       if (request !== requestRef.current) return;
       await decodeCardImage({ ...getCover().image, mode: 'upload', src });
       if (request === requestRef.current) dispatch({ type: 'set-image-src', value: src });
-    } catch {
-      if (request === requestRef.current) showError('Не удалось прочитать картинку.');
+    } catch (error) {
+      if (request === requestRef.current) showError(coverErrorMessage(error, 'Не удалось прочитать файл'));
     }
   });
 
@@ -49,7 +50,7 @@ export function useFileImport(cover: CoverState, dispatch: Dispatch<CoverAction>
       return true;
     } catch (error) {
       if (request === requestRef.current) {
-        showError(error instanceof Error ? error.message : 'Не удалось открыть файл.');
+        showError(coverErrorMessage(error, 'Не удалось открыть файл'));
       }
       return false;
     }

@@ -1,5 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { Icon } from '../Icon/Icon';
 import './ErrorToasts.scss';
 
 const VISIBLE_LIMIT = 3;
@@ -46,8 +45,10 @@ function ErrorToast({ toast, dismiss, remove }: {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
         >
-          <Icon name="alert" size={20} />
-          <span className="toast__message" role="alert">{message}</span>
+          <div className="toast__row">
+            <img src="./assets/toast-error.svg" width={20} height={20} alt="" draggable={false} />
+            <span className="toast__message" role="alert">{message}</span>
+          </div>
           <button
             className="toast__close"
             type="button"
@@ -55,7 +56,7 @@ function ErrorToast({ toast, dismiss, remove }: {
             disabled={leaving}
             onClick={() => dismiss(id)}
           >
-            <Icon name="close" size={20} />
+            <img src="./assets/toast-close.svg" width={20} height={20} alt="" draggable={false} />
           </button>
         </div>
       </div>

@@ -126,7 +126,7 @@ for (const engine of [chromium, webkit]) {
     await mode.click();
     await json.fill('{');
     await json.drop({ files: { name: 'invalid.json', mimeType: 'application/json', buffer: Buffer.from('{"type":42}') } });
-    await page.getByRole('alert').filter({ hasText: '«type»' }).waitFor();
+    await page.getByRole('alert').filter({ hasText: 'Неизвестный тип обложки' }).waitFor();
     assert.equal(await json.inputValue(), '{');
     assert.equal(await preview.textContent(), 'Wasabi Web · 2.0');
 
@@ -184,7 +184,7 @@ for (const engine of [chromium, webkit]) {
     await page.locator('.meme-frame__input').setInputFiles({
       name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('broken'),
     });
-    await alerts.filter({ hasText: 'прочитать картинку' }).waitFor();
+    await alerts.filter({ hasText: 'Не удалось открыть картинку' }).waitFor();
     await page.getByRole('button', { name: 'Скопировать PNG' }).click();
     await alerts.filter({ hasText: 'Копирование недоступно' }).waitFor();
     await finishMotion();
@@ -198,14 +198,15 @@ for (const engine of [chromium, webkit]) {
     const json = page.locator('.json-editor__input');
     await json.fill('{');
     await page.clock.fastForward(650);
-    await alerts.filter({ hasText: 'Невалидный JSON' }).waitFor();
+    const syntaxError = alerts.filter({ hasText: /^(Ошибка в JSON на строке \d+|Проверьте формат JSON)$/ });
+    await syntaxError.waitFor();
     await finishMotion();
     assert.equal(await alerts.count(), 3);
     assert.equal(await alerts.filter({ hasText: 'Перетащите' }).count(), 0);
     assert.deepEqual(new Set(await motions.jsonValue()), new Set(['toast-grow', 'toast-in', 'toast-collapse', 'toast-out']));
     assert.equal(await json.getAttribute('aria-invalid'), 'true');
     await json.fill('{}');
-    await alerts.filter({ hasText: 'Невалидный JSON' }).waitFor({ state: 'hidden' });
+    await syntaxError.waitFor({ state: 'hidden' });
     await finishMotion();
     await stack.getByRole('button', { name: 'Закрыть уведомление' }).first().click();
     await page.mouse.move(0, 0);
@@ -214,6 +215,36 @@ for (const engine of [chromium, webkit]) {
     await page.clock.fastForward(5_100);
     await stack.locator('.toast').last().waitFor({ state: 'detached' });
     assert.equal(await page.getByRole('alert').count(), 0);
+  });
+
+  test(`${engine.name()} — текст тоста растёт вниз, обе иконки остаются у первой строки`, { skip }, async t => {
+    const page = await editor(t, engine);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(url);
+    await page.locator('.app__workspace').drop({
+      files: { name: 'empty.json', mimeType: 'application/json', buffer: Buffer.from('{}') },
+    });
+    const toast = page.locator('.toast');
+    const message = toast.getByRole('alert');
+    assert.equal(await message.textContent(), 'В файле нет полей обложки Chimage');
+    await toast.evaluate(async node => {
+      await document.fonts.ready;
+      await Promise.all(Array.from(node.querySelectorAll('img'), img => img.decode()));
+    });
+    const geometry = () => toast.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const parts = Array.from(node.querySelectorAll('img, [role="alert"]'), part => {
+        const box = part.getBoundingClientRect();
+        return [box.x - rect.x, box.y - rect.y, box.width, box.height];
+      });
+      return [[rect.width, rect.height], ...parts];
+    });
+    assert.deepEqual(await geometry(), [[400, 48], [14, 14, 20, 20], [38, 14, 318, 20], [366, 14, 20, 20]]);
+    // Многострочный пример из макета.
+    await message.evaluate(node => {
+      node.textContent = 'А вот так выглядит многострочный тост — крест и иконка находятся вверху, а\u00a0текст растягивает тост вниз';
+    });
+    assert.deepEqual(await geometry(), [[400, 88], [14, 14, 20, 20], [38, 14, 318, 60], [366, 14, 20, 20]]);
   });
 }
 

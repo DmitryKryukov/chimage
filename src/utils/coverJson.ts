@@ -2,6 +2,7 @@ import type { CoverState } from '../types/cover';
 import { decodeCoverState } from '../state/coverSchema';
 import { paragraphsToJsonText } from './plaintext';
 import { typografCover } from './coverTypography';
+import { CoverInputError } from './coverErrors';
 
 /** Сериализация текущего состояния в человекочитаемый JSON (2 пробела). */
 export function coverToJson(state: CoverState, imageSrc = state.image.src): string {
@@ -48,7 +49,9 @@ function parseJson(text: string): unknown {
     return JSON.parse(text);
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
-    throw new Error(`Невалидный JSON: ${detail}`);
+    const line = /\bline (\d+)/i.exec(detail)?.[1];
+    const hint = line ? `Ошибка в JSON на строке ${line}` : 'Проверьте формат JSON';
+    throw new CoverInputError(hint, `Невалидный JSON: ${detail}`);
   }
 }
 
@@ -56,15 +59,15 @@ function parseJson(text: string): unknown {
 export function jsonFileToCover(text: string, current: CoverState): CoverState {
   const raw = parseJson(text);
   if (!raw || typeof raw !== 'object' || !Object.keys(current).some(key => key in raw)) {
-    throw new Error('В файле нет полей обложки Chimage.');
+    throw new CoverInputError('В файле нет полей обложки Chimage');
   }
   if ('image' in raw && raw.image && typeof raw.image === 'object' && 'file' in raw.image) {
-    throw new Error('Путь image.file доступен только в CLI. Вставьте картинку в image.src.');
+    throw new CoverInputError('Добавьте в JSON картинку вместо пути к файлу');
   }
   const cover = decodeCoverState(raw, current);
   const src = cover.image.src;
   if (src?.startsWith('data:image/') && src.includes('…')) {
-    throw new Error('В image.src не хватает данных картинки. Скопируйте JSON целиком.');
+    throw new CoverInputError('Скопируйте JSON целиком, вместе с картинкой');
   }
   return typografCover(cover);
 }

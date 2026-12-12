@@ -6,6 +6,7 @@ import { decodeCoverState } from '../src/state/coverSchema';
 import { createCoverAutosave } from '../src/state/coverAutosave';
 import { loadCoverState, saveCoverState } from '../src/state/coverStorage';
 import { coverToJson, jsonFileToCover, jsonToCover } from '../src/utils/coverJson';
+import { coverErrorMessage } from '../src/utils/coverErrors';
 import { typografCover } from '../src/utils/coverTypography';
 import { typograf } from '../src/utils/typograf';
 import {
@@ -305,6 +306,22 @@ test('JSON files use editor migrations and reject unrelated or incomplete image 
     '{"plaintext":{"text":42}}', '{"image":{"file":"card.png"}}', '{"image":{"src":"data:image/png;base64,…"}}']) {
     assert.throws(() => jsonFileToCover(text, current), Error);
   }
+});
+
+test('editor errors identify the affected field without exposing JSON paths or browser messages', () => {
+  const cases = [
+    [{ title: null }, 'Введите заголовок текстом'],
+    [{ image: { platform: '?' } }, 'Выберите iOS, Android или Web'],
+    [{ list: { items: [{}, { text: false }] } }, 'Проверьте пункт 2 в списке'],
+    [{ plaintext: { paragraphs: [42] } }, 'Проверьте абзац 1'],
+    [{ tagline: { items: [{ title: 1 }] } }, 'Проверьте таглайн 1'],
+  ] as const;
+  for (const [raw, hint] of cases) {
+    for (const read of [jsonToCover, jsonFileToCover]) {
+      assert.throws(() => read(JSON.stringify(raw), current), error => coverErrorMessage(error) === hint);
+    }
+  }
+  assert.equal(coverErrorMessage(new Error('Unexpected raw exception')), 'Не удалось открыть JSON');
 });
 
 test('file import formats all visible text before display without touching image data', () => {

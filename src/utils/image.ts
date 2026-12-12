@@ -23,7 +23,7 @@ export function isImageFile(file: File): boolean {
 
 /** Единая проверка типа для всех способов загрузки картинки. */
 export function validateImageFile(file: File | undefined | null): string | null {
-  if (!file) return 'Файл не выбран';
-  if (!isImageFile(file)) return 'Нужен файл изображения — PNG, JPEG, GIF или WebP';
+  if (!file) return 'Выберите файл';
+  if (!isImageFile(file)) return 'Выберите картинку в PNG, JPEG, GIF или WebP';
   return null;
 }

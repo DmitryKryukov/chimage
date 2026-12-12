@@ -55,7 +55,7 @@ export function CoverProvider({ children, initialState }: {
     let failed = false;
     return createCoverAutosave(async cover => {
       const saved = await saveCoverState(cover);
-      if (!saved && !failed) showError('Черновик не сохранён. Скопируйте JSON перед закрытием редактора.');
+      if (!saved && !failed) showError('Черновик не сохранился. Скопируйте JSON');
       failed = !saved;
     });
   }, [showError]);

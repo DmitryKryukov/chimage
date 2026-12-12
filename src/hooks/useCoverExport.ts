@@ -47,12 +47,12 @@ export function useCoverExport(getNode: () => HTMLElement | null) {
     if (pending) return;
     setCopied(false);
     if (!node) {
-      showError('Предпросмотр недоступен. Повторите загрузку обложки.');
+      showError('Не удалось показать обложку');
       return;
     }
     const copy = action === 'copy';
     if (copy && (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined')) {
-      showError('Копирование недоступно в этом браузере. Скачайте PNG.');
+      showError('Копирование недоступно. Скачайте PNG');
       return;
     }
     // Blur применяет типографику в том числе при вызове с клавиатуры.
@@ -68,7 +68,7 @@ export function useCoverExport(getNode: () => HTMLElement | null) {
       }
     } catch (error) {
       console.error('Экспорт PNG не удался:', error);
-      showError(copy ? 'Не удалось скопировать PNG. Проверьте доступ к буферу обмена.' : 'Не удалось собрать PNG.');
+      showError(copy ? 'Не удалось скопировать PNG. Скачайте файл' : 'Не удалось сохранить PNG');
     } finally {
       setPending(null);
     }

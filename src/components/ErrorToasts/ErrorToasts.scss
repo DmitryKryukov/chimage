@@ -36,42 +36,64 @@ $exit: 300ms $ease-out-quint;
 
 .toast {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: flex-start;
+  gap: 10px;
   margin-top: $gap;
-  min-height: 48px;
-  padding: 8px 8px 8px 14px;
+  padding: 14px;
   border-radius: $radius-action;
-  background: #fff;
-  color: #161616;
-  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14), 0 1px 4px rgb(0 0 0 / 0.06);
+  background: #ff2b35;
+  color: #fff;
   pointer-events: auto;
   animation: toast-in $enter;
+
+  // Макет использует #ff4742 в профиле Display P3. Выше его эквивалент в sRGB.
+  @media (color-gamut: p3) {
+    background: color(display-p3 1 0.278431 0.258824);
+  }
+
+  &__row {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  img {
+    display: block;
+    flex: none;
+  }
 
   &__message {
     flex: 1;
     min-width: 0;
-    padding-block: 4px;
     overflow-wrap: anywhere;
     font-size: $fs-title;
-    font-weight: 500;
-    line-height: 22px;
+    font-weight: 700;
+    line-height: 20px;
+    // У Google Sans чуть шире набор. Сохраняем переносы из макета.
+    letter-spacing: -0.2px;
   }
 
   &__close {
-    display: grid;
-    place-items: center;
-    flex: 0 0 32px;
-    height: 32px;
-    border-radius: $radius-control;
-    transition: background $duration-leave $ease-out-quint;
+    position: relative;
+    flex: none;
 
-    &:hover {
-      background: rgb(0 0 0 / 0.07);
-      @include state-instant;
+    // Крестик 20×20, область нажатия 32×32.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      border-radius: $radius-control;
+      transition: background $duration-leave $ease-out-quint;
     }
 
-    &:focus-visible { outline: 2px solid currentColor; }
+    &:hover::after {
+      background: rgb(0 0 0 / 0.08);
+      @include state-instant;
+    }
+    &:focus-visible { outline: none; }
+    &:focus-visible::after { outline: 2px solid currentColor; }
     &:active { @include press-scale; }
   }
 }

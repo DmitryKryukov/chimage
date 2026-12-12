@@ -18,7 +18,7 @@ export function useFileDrop(onCoverLoaded: () => void) {
 
   useEffect(() => {
     const { onDragOver, onDrop } = createFileDropHandlers(handleFile, () => {
-      showError('Перетащите файл JSON или изображение.');
+      showError('Перетащите JSON или картинку');
     });
     document.addEventListener('dragover', onDragOver);
     document.addEventListener('drop', onDrop);

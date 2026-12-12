@@ -23,7 +23,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    this.context(`Не удалось открыть раздел «${this.props.area}».`);
+    this.context(`Не удалось открыть «${this.props.area}»`);
     console.error(`[${this.props.area}]`, error, info.componentStack);
   }
 

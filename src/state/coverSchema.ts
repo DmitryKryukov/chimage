@@ -11,6 +11,7 @@ import { reconcileItems } from './reconcileItems';
 import { decodeTagline } from '../utils/taglineItems';
 import { paragraphsFromJsonText } from '../utils/plaintext';
 import { normalizeImageSrc } from '../utils/image';
+import { fieldError } from '../utils/coverErrors';
 
 const COVER_TYPES: CoverType[] = ['list', 'plaintext', 'tagline'];
 const IMAGE_MODES: ImageMode[] = ['upload', 'placeholder'];
@@ -20,13 +21,13 @@ type Raw = Record<string, unknown>;
 
 function asRecord(value: unknown, path: string): Raw {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new Error(`«${path}» должен быть объектом`);
+    throw fieldError(path, 'должен быть объектом');
   }
   return value as Raw;
 }
 
 function asString(value: unknown, path: string): string {
-  if (typeof value !== 'string') throw new Error(`«${path}» должен быть строкой`);
+  if (typeof value !== 'string') throw fieldError(path, 'должен быть строкой');
   return value;
 }
 
@@ -36,19 +37,19 @@ function asNullableString(value: unknown, path: string): string | null {
 }
 
 function asBool(value: unknown, path: string): boolean {
-  if (typeof value !== 'boolean') throw new Error(`«${path}» должен быть true или false`);
+  if (typeof value !== 'boolean') throw fieldError(path, 'должен быть true или false');
   return value;
 }
 
 function asEnum<T extends string>(value: unknown, path: string, allowed: T[]): T {
   if (typeof value !== 'string' || !allowed.includes(value as T)) {
-    throw new Error(`«${path}» — одно из: ${allowed.join(', ')}`);
+    throw fieldError(path, `— одно из: ${allowed.join(', ')}`);
   }
   return value as T;
 }
 
 function asArray(value: unknown, path: string): unknown[] {
-  if (!Array.isArray(value)) throw new Error(`«${path}» должен быть массивом`);
+  if (!Array.isArray(value)) throw fieldError(path, 'должен быть массивом');
   return value;
 }
 

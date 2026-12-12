@@ -1,4 +1,5 @@
 import type { ImageState, Platform } from '../types/cover';
+import { CoverInputError } from './coverErrors';
 
 /** Текстуры карточки в public/assets — их ждут и рендер экспорта, и стартовая анимация. */
 export const COVER_TEXTURES = ['noise.png', 'foiling.webp', 'pattern-mask.svg', 'pattern-dots.svg'];
@@ -27,8 +28,8 @@ export async function decodeCardImage({ mode, platform, src }: ImageState): Prom
       await decodeImage(src);
     }
   } catch {
-    throw new Error(mode === 'placeholder'
-      ? 'Не удалось загрузить плейсхолдер платформы.'
-      : 'Не удалось прочитать картинку из image.src.');
+    throw new CoverInputError(mode === 'placeholder'
+      ? 'Не загрузилась иконка платформы'
+      : 'Не удалось открыть картинку');
   }
 }
