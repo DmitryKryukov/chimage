@@ -24,7 +24,7 @@ async function loadResources() {
     ...faces.map(face => face.load().catch(() => { throw new Error('Не загружен шрифт Google Sans'); })),
     ...textures.map(async name => {
       const image = new Image();
-      image.src = '/assets/' + name;
+      image.src = './assets/' + name;
       await image.decode().catch(() => { throw new Error('Не загружена текстура ' + name); });
     }),
   ]);

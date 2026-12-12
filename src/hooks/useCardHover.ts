@@ -60,7 +60,7 @@ export function useCardHover(depthEnabled: boolean) {
     canvas.addEventListener('webglcontextlost', lost);
     canvas.addEventListener('webglcontextrestored', init);
     mask.onload = init;
-    mask.src = '/assets/holo-engraving-mask.webp';
+    mask.src = './assets/holo-engraving-mask.webp';
     return () => {
       mask.onload = null;
       canvas.removeEventListener('webglcontextlost', lost);

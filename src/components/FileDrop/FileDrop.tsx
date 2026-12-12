@@ -76,7 +76,7 @@ export const FileDrop = memo(function FileDrop({ src, onChange, onFile }: FileDr
           <span className="file-drop__hint">
             <img
               className="file-drop__hint-icon"
-              src="/assets/upload-picture.png"
+              src="./assets/upload-picture.png"
               alt=""
               width={48}
               height={48}

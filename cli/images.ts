@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { ImageState } from '../src/types/cover';
+import { normalizeImageSrc, SAMPLE_IMAGE_SRC } from '../src/utils/image';
 import { InputError, ioError } from './errors';
 
 const png = Buffer.from('89504e470d0a1a0a', 'hex');
@@ -52,7 +53,7 @@ export async function resolveImage(image: ImageState, raw: Record<string, unknow
   }
 
   const { src } = image;
-  if (src !== null && src !== '/assets/meme-sample.png') {
+  if (src !== null && normalizeImageSrc(src) !== SAMPLE_IMAGE_SRC) {
     if (src.startsWith('data:image/') && src.includes('…')) {
       throw new InputError('image.src — скопируйте полный data URL из редактора или укажите image.file');
     }

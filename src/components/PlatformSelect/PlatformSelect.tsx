@@ -10,9 +10,9 @@ interface PlatformSelectProps {
 }
 
 const OPTIONS: Array<{ value: Platform; label: string; src: string }> = [
-  { value: 'android', label: 'Android', src: '/placeholders/android.png' },
-  { value: 'ios', label: 'iOS', src: '/placeholders/ios.png' },
-  { value: 'web', label: 'Web', src: '/placeholders/web.png' },
+  { value: 'android', label: 'Android', src: './placeholders/android.png' },
+  { value: 'ios', label: 'iOS', src: './placeholders/ios.png' },
+  { value: 'web', label: 'Web', src: './placeholders/web.png' },
 ];
 
 export const PlatformSelect = memo(function PlatformSelect({ value, onChange }: PlatformSelectProps) {

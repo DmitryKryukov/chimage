@@ -10,6 +10,7 @@ import type {
 import { reconcileItems } from './reconcileItems';
 import { decodeTagline } from '../utils/taglineItems';
 import { paragraphsFromJsonText } from '../utils/plaintext';
+import { normalizeImageSrc } from '../utils/image';
 
 const COVER_TYPES: CoverType[] = ['list', 'plaintext', 'tagline'];
 const IMAGE_MODES: ImageMode[] = ['upload', 'placeholder'];
@@ -128,7 +129,7 @@ export function decodeCoverState(raw: unknown, current: CoverState): CoverState 
       src:
         imageRoot.src === undefined
           ? current.image.src
-          : asNullableString(imageRoot.src, 'image.src'),
+          : normalizeImageSrc(asNullableString(imageRoot.src, 'image.src')),
       platform:
         imageRoot.platform === undefined
           ? current.image.platform

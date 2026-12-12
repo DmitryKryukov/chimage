@@ -1,6 +1,7 @@
 import type { CoverState } from '../types/cover';
 import { bullet, paragraph, taglineItem } from '../utils/id';
 import { typografCover } from '../utils/coverTypography';
+import { SAMPLE_IMAGE_SRC } from '../utils/image';
 
 /** Стартовое содержимое — текст из макета Figma. */
 const defaults: CoverState = {
@@ -41,7 +42,7 @@ const defaults: CoverState = {
   },
   image: {
     mode: 'upload',
-    src: '/assets/meme-sample.png',
+    src: SAMPLE_IMAGE_SRC,
     platform: 'android',
   },
 };

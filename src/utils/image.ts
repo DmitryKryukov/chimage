@@ -1,3 +1,11 @@
+/** Канонический src встроенного образца карточки (public/assets, ссылка от документа). */
+export const SAMPLE_IMAGE_SRC = './assets/meme-sample.png';
+
+/** Старые черновики и JSON вели путь от корня домена — приводим к каноническому. */
+export function normalizeImageSrc(src: string | null): string | null {
+  return src === '/assets/meme-sample.png' ? SAMPLE_IMAGE_SRC : src;
+}
+
 export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

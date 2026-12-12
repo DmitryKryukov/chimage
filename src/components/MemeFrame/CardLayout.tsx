@@ -23,7 +23,7 @@ export function CardLayout({ image, hoverProps, surfaceRef, cardProps, foil, gla
               <>
                 <div className="meme-card__placeholder" role="img" aria-label="Плейсхолдер платформы">
                   <div className="meme-card__placeholder-bg-plane">
-                    <img className="meme-card__placeholder-bg" src="/assets/placeholder-bg.png" alt="" draggable={false} />
+                    <img className="meme-card__placeholder-bg" src="./assets/placeholder-bg.png" alt="" draggable={false} />
                     {foil}
                   </div>
                 </div>
