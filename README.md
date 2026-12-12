@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/DmitryKryukov/chimage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DmitryKryukov/chimage/actions/workflows/ci.yml)
 
-Chimage создаёт PNG-обложки для чейнджлогов Wasabi DS. Текст можно редактировать прямо на обложке или хранить в JSON и собирать обложки из командной строки.
+Chimage создаёт PNG-обложки для релизов Wasabi DS. Текст можно редактировать прямо на обложке или хранить в JSON и собирать обложки из командной строки.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
@@ -30,7 +30,7 @@ npm run dev
 | Плейнтекст | Развёрнутое описание с абзацами и подзаголовком |
 | Таглайн | Короткий анонс с крупным текстом |
 
-Нажмите **Скачать PNG** или скопируйте картинку в буфер обмена. Базовый размер — 1600 × 640 px. Высота растёт вместе с текстом. Масштаб 2× удваивает обе стороны.
+Нажмите «Скачать PNG» или скопируйте картинку в буфер обмена. Базовый размер — 1600 × 640 px. Высота растёт вместе с текстом. Масштаб 2× удваивает обе стороны.
 
 ## Экспорт из терминала
 
@@ -47,7 +47,7 @@ npm run render -- tests/cli/fixtures/list.json -o out/release.png --scale both -
 
 [list.json](tests/cli/fixtures/list.json) · [plaintext.json](tests/cli/fixtures/plaintext.json) · [tagline.json](tests/cli/fixtures/tagline.json)
 
-Чтобы подготовить собственный релиз, скопируйте JSON из редактора в `cover.local.json` или создайте заготовку командой `init`. Создание и проверка JSON работают без браузера.
+Для своего релиза скопируйте JSON из редактора в `cover.local.json` или создайте заготовку командой `init`. Создание и проверка JSON работают без браузера.
 
 ```sh
 ./bin/chimage init --type tagline > cover.local.json
