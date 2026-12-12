@@ -3,8 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Chimage Editor — обложки для чейнджлогов</title>
+    <title>Chimage · обложки для релизов. Wasabi DS</title>
+    <meta name="description" content="Соберите обложку для релиза Wasabi DS. Выберите шаблон, добавьте текст и картинку, затем скачайте или скопируйте PNG в масштабе 1× или 2×." />
+    <meta name="application-name" content="Chimage" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#ffffff" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:site_name" content="Chimage" />
+    <meta property="og:title" content="Chimage · обложки для релизов. Wasabi DS" />
+    <meta property="og:description" content="Соберите обложку для релиза Wasabi DS. Выберите шаблон, добавьте текст и картинку, затем скачайте или скопируйте PNG в масштабе 1× или 2×." />
+    <meta property="og:image" content="https://raw.githubusercontent.com/DmitryKryukov/chimage/main/docs/images/editor-light.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1500" />
+    <meta property="og:image:height" content="850" />
+    <meta property="og:image:alt" content="Редактор Chimage со списком изменений Wasabi DS на обложке и панелью экспорта PNG справа" />
+    <meta name="twitter:card" content="summary_large_image" />
+
     <link rel="icon" type="image/png" sizes="176x176" href="/assets/favicon.png" />
+    <link rel="apple-touch-icon" href="/assets/favicon.png" />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/google-sans-cyrillic.woff2" crossorigin />
     <link rel="preload" as="font" type="font/woff2" href="/fonts/google-sans-latin.woff2" crossorigin />
     <link rel="stylesheet" href="/fonts/google-sans.css" />
@@ -17,7 +35,10 @@
       } catch {}
       document.documentElement.dataset.theme = theme;
     </script>
-    <style>html[data-theme="dark"] { background-color: #1c1c1c }</style>
+    <style>
+      html[data-theme="light"] { color-scheme: light }
+      html[data-theme="dark"] { color-scheme: dark; background-color: #1c1c1c }
+    </style>
   </head>
   <body>
     <div id="root"></div>

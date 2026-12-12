@@ -18,6 +18,9 @@ export function useTheme(): [Theme, () => void] {
       void root.offsetWidth;
       root.removeAttribute('data-theme-swap');
     }
+    const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (themeColor) themeColor.content = getComputedStyle(root).getPropertyValue('--app-bg').trim();
+
     try {
       localStorage.setItem(STORAGE_KEY, theme);
     } catch {
