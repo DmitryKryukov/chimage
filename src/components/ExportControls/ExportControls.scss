@@ -210,7 +210,7 @@
     min-width: 176px;
     padding: 4px;
     border-radius: $radius-track;
-    background: var(--app-panel);
+    background: var(--app-menu);
     box-shadow:
       0 12px 32px oklch(0 0 0 / 0.16),
       0 2px 8px oklch(0 0 0 / 0.08);
@@ -256,12 +256,12 @@
     transition: background $duration-leave $ease-out-quint;
 
     &:hover {
-      background: var(--app-control);
+      background: var(--app-menu-hover);
       @include state-instant;
     }
 
     &:active {
-      background: color-mix(in srgb, var(--app-control) 80%, var(--app-text));
+      background: color-mix(in srgb, var(--app-menu-hover) 80%, var(--app-text));
       @include state-instant;
     }
 
