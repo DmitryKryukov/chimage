@@ -1,0 +1,4 @@
+interface:
+  display_name: "Обложка релиза в Chimage"
+  short_description: "Обложка в PNG 1× и 2×, JSON и подробный чейнджлог"
+  default_prompt: "Используй $chimage-cover, чтобы собрать из заметок обложку Chimage в двух размерах, проверенный JSON и подробный CHANGELOG.md со ссылками на задачи."
