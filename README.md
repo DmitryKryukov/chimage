@@ -1,5 +1,7 @@
 # Chimage Editor
 
+[![CI](https://github.com/DmitryKryukov/chimage/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/DmitryKryukov/chimage/actions/workflows/ci.yml)
+
 Chimage собирает PNG-обложки для чейнджлогов Wasabi DS. Отредактируйте текст прямо на обложке или сохраните его в JSON и собирайте обложки для каждого релиза из командной строки. Оба способа используют один макет и один механизм экспорта.
 
 <picture>
@@ -49,6 +51,8 @@ npm run render -- tests/cli/fixtures/list.json -o out/release.png --scale both -
 ./bin/chimage validate cover.local.json --strict
 ./bin/chimage render cover.local.json -o out/ --strict
 ```
+
+Git игнорирует каталог `out/`, файлы `cover.json`, `cover.local.json` и PNG в корне проекта. Если хотите хранить описания релизов в Git, положите их в отдельный каталог, например `releases/`.
 
 [Справка CLI](docs/cli.md) описывает формат данных, локальные изображения, пакетный экспорт и запуск в Linux CI.
 

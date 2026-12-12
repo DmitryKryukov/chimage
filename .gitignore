@@ -8,13 +8,16 @@ node_modules/
 .vite/
 *.tsbuildinfo
 
-# Tests and CLI exports
+# Test reports
 /coverage/
 /playwright-report/
 /test-results/
+
+# Local CLI drafts and exports (root only)
 /out/
-/changelog-*.png
+/cover.json
 /cover.local.json
+/*.png
 
 # Local settings and logs
 .env
