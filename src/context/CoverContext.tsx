@@ -19,8 +19,9 @@ import type {
 import { bullet, taglineItem } from '../utils/id';
 import { createCoverAutosave } from '../state/coverAutosave';
 import { backupPendingCover, saveCoverState } from '../state/coverStorage';
-import { useImageImport } from '../hooks/useImageImport';
+import { useFileImport } from '../hooks/useFileImport';
 import { useCoverHistory, type CoverHistoryCommands } from '../hooks/useCoverHistory';
+import { useShowError } from '../components/ErrorToasts/ErrorToasts';
 
 /**
  * Состояние обложки разделено по частоте изменений:
@@ -38,7 +39,7 @@ const BodyContext = createContext<Omit<CoverTextSlice, 'title'> | null>(null);
 const MetaContext = createContext<CoverMetaSlice | null>(null);
 const DispatchContext = createContext<Dispatch<CoverAction> | null>(null);
 const ResetRevisionContext = createContext(0);
-const ImageImportContext = createContext<((file: File) => Promise<void>) | null>(null);
+const FileImportContext = createContext<ReturnType<typeof useFileImport> | null>(null);
 const HistoryRevisionContext = createContext(0);
 const HistoryCommandsContext = createContext<CoverHistoryCommands | null>(null);
 
@@ -47,8 +48,17 @@ export function CoverProvider({ children, initialState }: {
   initialState: CoverState;
 }) {
   const { cover: state, group, resetRevision, restoreRevision, dispatch, commands } = useCoverHistory(initialState);
-  const importImage = useImageImport(dispatch, resetRevision + restoreRevision);
-  const autosave = useMemo(() => createCoverAutosave(saveCoverState), []);
+  const fileImport = useFileImport(state, dispatch, resetRevision + restoreRevision);
+  const showError = useShowError();
+  const autosave = useMemo(() => {
+    // При заполненном хранилище предупреждаем один раз за серию неудачных записей.
+    let failed = false;
+    return createCoverAutosave(async cover => {
+      const saved = await saveCoverState(cover);
+      if (!saved && !failed) showError('Черновик не сохранён. Скопируйте JSON перед закрытием редактора.');
+      failed = !saved;
+    });
+  }, [showError]);
   const editingText = group !== null;
 
   useEffect(() => {
@@ -89,7 +99,7 @@ export function CoverProvider({ children, initialState }: {
     <DispatchContext.Provider value={dispatch}>
       <MetaContext.Provider value={meta}>
         <ResetRevisionContext.Provider value={resetRevision}>
-          <ImageImportContext.Provider value={importImage}>
+          <FileImportContext.Provider value={fileImport}>
             <HistoryCommandsContext.Provider value={commands}>
               <HistoryRevisionContext.Provider value={restoreRevision}>
                 <TitleContext.Provider value={state.title}>
@@ -97,7 +107,7 @@ export function CoverProvider({ children, initialState }: {
                 </TitleContext.Provider>
               </HistoryRevisionContext.Provider>
             </HistoryCommandsContext.Provider>
-          </ImageImportContext.Provider>
+          </FileImportContext.Provider>
         </ResetRevisionContext.Provider>
       </MetaContext.Provider>
     </DispatchContext.Provider>
@@ -118,9 +128,9 @@ export function useCoverResetRevision(): number {
   return useContext(ResetRevisionContext);
 }
 
-export function useCoverImageImport() {
-  const value = useContext(ImageImportContext);
-  if (!value) throw new Error('useCoverImageImport должен использоваться внутри CoverProvider');
+export function useCoverFileImport() {
+  const value = useContext(FileImportContext);
+  if (!value) throw new Error('useCoverFileImport должен использоваться внутри CoverProvider');
   return value;
 }
 

@@ -73,4 +73,5 @@ export type CoverAction =
   | { type: 'set-image-src'; value: string | null }
   | { type: 'set-platform'; value: Platform }
   | { type: 'reset-template-data'; all?: boolean }
+  | { type: 'import-cover'; value: CoverState }
   | { type: 'hydrate'; value: CoverState };

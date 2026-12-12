@@ -21,11 +21,7 @@ export function isImageFile(file: File): boolean {
   return file.type.startsWith('image/');
 }
 
-/**
- * Единая точка валидации загружаемого файла: возвращает текст ошибки
- * или null, если файл пригоден для карточки. Используют и зона загрузки
- * (показывает ошибку), и карточка обложки (молча игнорирует).
- */
+/** Единая проверка типа для всех способов загрузки картинки. */
 export function validateImageFile(file: File | undefined | null): string | null {
   if (!file) return 'Файл не выбран';
   if (!isImageFile(file)) return 'Нужен файл изображения — PNG, JPEG, GIF или WebP';

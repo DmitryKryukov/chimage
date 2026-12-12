@@ -1,6 +1,5 @@
-import { memo, useRef, useState, type DragEvent } from 'react';
+import { memo, useRef, useState } from 'react';
 import { devRender } from '../../dev/renderProbe';
-import { isImageFile } from '../../utils/image';
 import { Icon } from '../Icon/Icon';
 import './FileDrop.scss';
 
@@ -10,29 +9,11 @@ interface FileDropProps {
   onFile: (file: File) => Promise<void>;
 }
 
-/** Зона загрузки своей картинки: клик или drag&drop с превью и состоянием ошибки. */
+/** По клику открываем выбор картинки. Дроп обрабатывается на всём документе. */
 export const FileDrop = memo(function FileDrop({ src, onChange, onFile }: FileDropProps) {
   import.meta.env.DEV && devRender('FileDrop');
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isOver, setIsOver] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleFile = async (file: File | undefined | null) => {
-    if (!file) return;
-    setError(null);
-    try {
-      await onFile(file);
-    } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : 'Не удалось прочитать картинку');
-    }
-  };
-
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    setIsOver(false);
-    const files = Array.from(event.dataTransfer.files);
-    void handleFile(files.find(isImageFile) ?? files[0]);
-  };
 
   return (
     <div className="file-drop">
@@ -52,7 +33,7 @@ export const FileDrop = memo(function FileDrop({ src, onChange, onFile }: FileDr
           setIsOver(true);
         }}
         onDragLeave={() => setIsOver(false)}
-        onDrop={handleDrop}
+        onDrop={() => setIsOver(false)}
       >
         {/* SVG-пунктир: паттерн штриха настраивается (см. FileDrop.scss). */}
         {src && (
@@ -86,19 +67,14 @@ export const FileDrop = memo(function FileDrop({ src, onChange, onFile }: FileDr
           </span>
         )}
       </div>
-      {error && (
-        <p className="file-drop__error" role="alert">
-          <Icon name="alert" size={14} />
-          <span>{error}</span>
-        </p>
-      )}
       <input
         ref={inputRef}
         className="file-drop__input"
         type="file"
         accept="image/*"
         onChange={(event) => {
-          void handleFile(event.target.files?.[0]);
+          const file = event.target.files?.[0];
+          if (file) void onFile(file);
           event.target.value = '';
         }}
       />

@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from 'react';
 import type { ImageState } from '../../types/cover';
+import { PLACEHOLDER_BG, placeholderLogo } from '../../utils/assets';
 
 interface CardLayoutProps {
   image: ImageState;
@@ -23,12 +24,12 @@ export function CardLayout({ image, hoverProps, surfaceRef, cardProps, foil, gla
               <>
                 <div className="meme-card__placeholder" role="img" aria-label="Плейсхолдер платформы">
                   <div className="meme-card__placeholder-bg-plane">
-                    <img className="meme-card__placeholder-bg" src="./assets/placeholder-bg.webp" alt="" draggable={false} />
+                    <img className="meme-card__placeholder-bg" src={PLACEHOLDER_BG} alt="" draggable={false} />
                     {foil}
                   </div>
                 </div>
                 <div className={`meme-card__logo-plane meme-card__logo-plane--${image.platform}`} aria-hidden="true">
-                  <img className="meme-card__placeholder-logo" src={`./assets/placeholder-logo-${image.platform}.webp`}
+                  <img className="meme-card__placeholder-logo" src={placeholderLogo(image.platform)}
                     alt="" draggable={false} />
                 </div>
               </>

@@ -13,7 +13,7 @@ interface JsonGeometryRefs {
 /** Геометрия в координатах документа; прокрутка не требует измерения строк. */
 export function useJsonEditorGeometry({
   textareaRef, highlightRef, codeRef, gutterRef, srcKeyRef, srcValueRef, foldButtonRef,
-}: JsonGeometryRefs, lines: string[], error: string | null) {
+}: JsonGeometryRefs, lines: string[]) {
   const layoutRef = useRef<{ lines: string[]; width: number; positions: number[] }>();
   const foldPositionRef = useRef<{ left: number; top: number } | null>(null);
   const foldLeftRef = useRef<number | null>(null);
@@ -105,7 +105,7 @@ export function useJsonEditorGeometry({
     syncScroll();
   }, [codeRef, highlightRef, srcKeyRef, srcValueRef, foldButtonRef, gutterRef, syncScroll]);
 
-  useLayoutEffect(() => measure(lines), [lines, error, measure]);
+  useLayoutEffect(() => measure(lines), [lines, measure]);
   useEffect(() => {
     const code = codeRef.current;
     if (!code) return;

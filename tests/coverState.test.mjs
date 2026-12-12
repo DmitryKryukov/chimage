@@ -209,14 +209,14 @@ test('failed fallback replacement preserves the previous original and save queue
   const { initialCoverState } = load('src/state/initialCover.ts');
   const { saveCoverState } = load('src/state/coverStorage.ts');
   const state = { ...initialCoverState, image: { ...initialCoverState.image, src: 'original' } };
-  await saveCoverState(state);
+  assert.equal(await saveCoverState(state), true);
   storage.failMetadata = true;
-  await saveCoverState({ ...state, image: { ...state.image, src: 'replacement' } });
+  assert.equal(await saveCoverState({ ...state, image: { ...state.image, src: 'replacement' } }), false);
   const restored = await modules()('src/state/coverStorage.ts').loadCoverState();
   assert.equal(restored.image.src, 'original');
   assert.equal([...storage.values.keys()].filter(key => key.startsWith('chimage-editor-image-')).length, 1);
   storage.failMetadata = false;
-  await saveCoverState({ ...state, title: 'Recovered' });
+  assert.equal(await saveCoverState({ ...state, title: 'Recovered' }), true);
   assert.equal((await modules()('src/state/coverStorage.ts').loadCoverState()).title, 'Recovered');
 });
 

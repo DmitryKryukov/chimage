@@ -22,7 +22,8 @@ const actions = {
     </>
   ),
   download: <path d="M12 3v12m-5-5 5 5 5-5M3 15v3a3 3 0 0 0 3 3h12a3 3 0 0 0 3-3v-3" />,
-  alert: <path d="M10.3 4.5a2 2 0 0 1 3.4 0l8 13A2 2 0 0 1 20 20.5H4a2 2 0 0 1-1.7-3ZM12 10v3m0 4v.1" />,
+  alert: <><rect x="3" y="3" width="18" height="18" rx="3.5" /><path d="M12 7.5v5m0 4v.1" /></>,
+  close: <path d="m6 6 12 12M18 6 6 18" />,
   chevron: <path d="m5 9 7 7 7-7" strokeWidth={2.5} />,
 };
 

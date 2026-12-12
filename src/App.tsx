@@ -2,10 +2,10 @@ import { Profiler, useRef } from 'react';
 import { Cover } from './components/Cover/Cover';
 import { CoverViewport } from './components/CoverViewport/CoverViewport';
 import { ErrorBoundary } from './components/ErrorBoundary/ErrorBoundary';
+import { ErrorToastProvider } from './components/ErrorToasts/ErrorToasts';
 import { Sidebar } from './components/Sidebar/Sidebar';
 import { CoverProvider } from './context/CoverContext';
 import { useTheme } from './hooks/useTheme';
-import { useImageDrop } from './hooks/useImageDrop';
 import { useEditorIntro } from './hooks/useEditorIntro';
 import { devCommit, devRender } from './dev/renderProbe';
 import type { CoverState } from './types/cover';
@@ -21,7 +21,6 @@ function Editor() {
   const [theme, onThemeToggle] = useTheme();
   const coverRef = useRef<HTMLDivElement | null>(null);
   const appRef = useEditorIntro(coverRef);
-  useImageDrop();
 
   return (
     <Profiler
@@ -46,8 +45,10 @@ function Editor() {
 
 export default function App({ initialState }: { initialState: CoverState }) {
   return (
-    <CoverProvider initialState={initialState}>
-      <Editor />
-    </CoverProvider>
+    <ErrorToastProvider>
+      <CoverProvider initialState={initialState}>
+        <Editor />
+      </CoverProvider>
+    </ErrorToastProvider>
   );
 }

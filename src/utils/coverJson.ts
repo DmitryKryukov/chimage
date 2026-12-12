@@ -1,6 +1,7 @@
 import type { CoverState } from '../types/cover';
 import { decodeCoverState } from '../state/coverSchema';
 import { paragraphsToJsonText } from './plaintext';
+import { typografCover } from './coverTypography';
 
 /** Сериализация текущего состояния в человекочитаемый JSON (2 пробела). */
 export function coverToJson(state: CoverState, imageSrc = state.image.src): string {
@@ -42,15 +43,35 @@ export function coverToJson(state: CoverState, imageSrc = state.image.src): stri
   ).replaceAll('\u2028', '\\u2028');
 }
 
-/** Невалидный черновик не изменяет последнее валидное состояние. */
-export function jsonToCover(text: string, current: CoverState, foldedSrc?: string | null): CoverState {
-  let raw: unknown;
+function parseJson(text: string): unknown {
   try {
-    raw = JSON.parse(text);
+    return JSON.parse(text);
   } catch (error: unknown) {
     const detail = error instanceof Error ? error.message : String(error);
     throw new Error(`Невалидный JSON: ${detail}`);
   }
+}
+
+/** Отдельный файл не может ссылаться на свёрнутую картинку из текущего черновика. */
+export function jsonFileToCover(text: string, current: CoverState): CoverState {
+  const raw = parseJson(text);
+  if (!raw || typeof raw !== 'object' || !Object.keys(current).some(key => key in raw)) {
+    throw new Error('В файле нет полей обложки Chimage.');
+  }
+  if ('image' in raw && raw.image && typeof raw.image === 'object' && 'file' in raw.image) {
+    throw new Error('Путь image.file доступен только в CLI. Вставьте картинку в image.src.');
+  }
+  const cover = decodeCoverState(raw, current);
+  const src = cover.image.src;
+  if (src?.startsWith('data:image/') && src.includes('…')) {
+    throw new Error('В image.src не хватает данных картинки. Скопируйте JSON целиком.');
+  }
+  return typografCover(cover);
+}
+
+/** Невалидный черновик не изменяет последнее валидное состояние. */
+export function jsonToCover(text: string, current: CoverState, foldedSrc?: string | null): CoverState {
+  const raw = parseJson(text);
   // Подставляем оригинал после разбора короткого черновика. Полный base64
   // не приходится сериализовать и разбирать при каждом введённом символе.
   if (foldedSrc != null && raw !== null && typeof raw === 'object' && !Array.isArray(raw)) {

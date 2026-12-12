@@ -1,0 +1,96 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+$gap: 6px;
+$enter: 380ms $ease-out-quint;
+$exit: 300ms $ease-out-quint;
+
+.error-toasts {
+  position: fixed;
+  bottom: 24px;
+  left: 24px;
+  z-index: 10;
+  width: min(400px, calc(100vw - 48px));
+  pointer-events: none;
+}
+
+// Растущая строка выталкивает предыдущие вверх ровно на высоту сообщения с отступом.
+.toast-slot {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: toast-grow $enter;
+
+  &__inner {
+    min-height: 0;
+  }
+
+  &[data-leaving] {
+    animation: toast-collapse $exit forwards;
+
+    .toast {
+      pointer-events: none;
+      animation: toast-out $exit forwards;
+    }
+  }
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: $gap;
+  min-height: 48px;
+  padding: 8px 8px 8px 14px;
+  border-radius: $radius-action;
+  background: #fff;
+  color: #161616;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.14), 0 1px 4px rgb(0 0 0 / 0.06);
+  pointer-events: auto;
+  animation: toast-in $enter;
+
+  &__message {
+    flex: 1;
+    min-width: 0;
+    padding-block: 4px;
+    overflow-wrap: anywhere;
+    font-size: $fs-title;
+    font-weight: 500;
+    line-height: 22px;
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 32px;
+    height: 32px;
+    border-radius: $radius-control;
+    transition: background $duration-leave $ease-out-quint;
+
+    &:hover {
+      background: rgb(0 0 0 / 0.07);
+      @include state-instant;
+    }
+
+    &:focus-visible { outline: 2px solid currentColor; }
+    &:active { @include press-scale; }
+  }
+}
+
+@keyframes toast-grow {
+  from { grid-template-rows: 0fr; }
+}
+
+@keyframes toast-collapse {
+  to { grid-template-rows: 0fr; }
+}
+
+@keyframes toast-in {
+  from { opacity: 0; filter: blur(8px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; filter: blur(0); }
+  // Компенсируем схлопывание строки и уводим тост ещё на 20px вверх.
+  to { opacity: 0; filter: blur(8px); transform: translateY(calc(-100% - $gap - 20px)); }
+}

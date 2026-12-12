@@ -91,6 +91,7 @@ export function coverReducer(state: CoverState, action: CoverAction): CoverState
       };
     }
 
+    case 'import-cover':
     case 'hydrate':
       return action.value;
 
@@ -104,10 +105,11 @@ export interface CoverEditorState {
   resetRevision: number;
 }
 
-/** Ревизия сброса — состояние представления; в документ и хранилище не входит. */
+/** Сброс и импорт меняют превью с одним и тем же переходом. Ревизия не входит в документ. */
 export function coverEditorReducer(state: CoverEditorState, action: CoverAction): CoverEditorState {
+  const transition = action.type === 'reset-template-data' || action.type === 'import-cover';
   return {
     cover: coverReducer(state.cover, action),
-    resetRevision: state.resetRevision + (action.type === 'reset-template-data' ? 1 : 0),
+    resetRevision: state.resetRevision + (transition ? 1 : 0),
   };
 }

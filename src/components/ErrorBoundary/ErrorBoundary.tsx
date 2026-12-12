@@ -1,4 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
+import { Component, type ContextType, type ErrorInfo, type ReactNode } from 'react';
+import { ErrorToastContext } from '../ErrorToasts/ErrorToasts';
 import './ErrorBoundary.scss';
 
 interface ErrorBoundaryProps {
@@ -11,12 +12,10 @@ interface ErrorBoundaryState {
   error: Error | null;
 }
 
-/**
- * Локализует сбой в одной зоне оболочки: вместо белого экрана — понятный
- * фолбэк с кнопкой повтора. Ошибки сборки PNG в boundary не попадают:
- * они живут в статусе экспорта.
- */
+/** В месте сбоя остаётся кнопка повтора, доступная и после закрытия тоста. */
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  static contextType = ErrorToastContext;
+  declare context: ContextType<typeof ErrorToastContext>;
   state: ErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
@@ -24,7 +23,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   }
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
-    // Единая точка об ошибке на уровне приложения; детали — в консоль разработчика.
+    this.context(`Не удалось открыть раздел «${this.props.area}».`);
     console.error(`[${this.props.area}]`, error, info.componentStack);
   }
 
@@ -33,18 +32,13 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     if (!error) return this.props.children;
 
     return (
-      <div className="error-boundary" role="alert">
-        <p className="error-boundary__title">Что-то пошло не так</p>
-        <p className="error-boundary__hint">
-          Не получилось отрисовать: {this.props.area.toLowerCase()}. Остальные части редактора
-          работают.
-        </p>
+      <div className="error-boundary">
         <button
           className="error-boundary__retry"
           type="button"
           onClick={() => this.setState({ error: null })}
         >
-          Повторить
+          Загрузить снова · {this.props.area}
         </button>
       </div>
     );

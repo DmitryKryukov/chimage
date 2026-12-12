@@ -17,7 +17,7 @@ interface ExportControlsProps {
 
 export const ExportControls = memo(function ExportControls({ getNode }: ExportControlsProps) {
   import.meta.env.DEV && devRender('ExportControls');
-  const { pending, scale, onScaleChange, exportPng, notice, copied } = useCoverExport(getNode);
+  const { pending, scale, onScaleChange, exportPng, copied } = useCoverExport(getNode);
   const isExporting = pending !== null;
   const [isScaleOpen, setIsScaleOpen] = useState(false);
   const actionRef = useRef<HTMLDivElement | null>(null);
@@ -124,7 +124,7 @@ export const ExportControls = memo(function ExportControls({ getNode }: ExportCo
         <Icon name={copied ? 'check' : 'copy'} size={20} />
       </button>
       <div className="export-controls__notice" role="status">
-        {pending === 'copy' ? 'Копируем PNG…' : notice}
+        {pending === 'copy' ? 'Копируем PNG…' : copied ? 'PNG скопирован' : ''}
       </div>
     </div>
   );

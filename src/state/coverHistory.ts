@@ -1,5 +1,5 @@
 import type { CoverAction, CoverState } from '../types/cover';
-import { coverReducer, type CoverEditorState } from './coverReducer';
+import { coverEditorReducer, type CoverEditorState } from './coverReducer';
 
 export const HISTORY_LIMIT = 100;
 export const TEXT_GROUP_MS = 750;
@@ -71,8 +71,7 @@ export function coverHistoryReducer(state: CoverHistoryState, event: CoverHistor
   }
 
   const action = event.action;
-  const cover = coverReducer(state.cover, action);
-  const resetRevision = state.resetRevision + (action.type === 'reset-template-data' ? 1 : 0);
+  const { cover, resetRevision } = coverEditorReducer(state, action);
   if (sameCover(state.cover, cover)) {
     return resetRevision === state.resetRevision ? state : { ...state, resetRevision, group: null };
   }

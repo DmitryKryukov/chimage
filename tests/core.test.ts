@@ -5,7 +5,7 @@ import { coverEditorReducer, coverReducer } from '../src/state/coverReducer';
 import { decodeCoverState } from '../src/state/coverSchema';
 import { createCoverAutosave } from '../src/state/coverAutosave';
 import { loadCoverState, saveCoverState } from '../src/state/coverStorage';
-import { coverToJson, jsonToCover } from '../src/utils/coverJson';
+import { coverToJson, jsonFileToCover, jsonToCover } from '../src/utils/coverJson';
 import { typografCover } from '../src/utils/coverTypography';
 import { typograf } from '../src/utils/typograf';
 import {
@@ -16,7 +16,7 @@ import { foldSrc, foldedLabel, readSrc } from '../src/utils/jsonImageFold';
 import { cardHoverValues } from '../src/utils/cardHover';
 import { coverTiltValues } from '../src/utils/coverTilt';
 import { advanceCoverReset, type CoverResetTransition } from '../src/utils/coverReset';
-import { createImageDropHandlers } from '../src/utils/imageDrop';
+import { createFileDropHandlers } from '../src/utils/fileDrop';
 import { createCoverHistory, coverHistoryReducer, HISTORY_LIMIT, TEXT_GROUP_MS } from '../src/state/coverHistory';
 import { mapHistoryOffset } from '../src/utils/historySelection';
 import { createFrameBatch } from '../src/utils/frameBatch';
@@ -273,6 +273,57 @@ test('JSON edits retain row IDs and unchanged images through Undo/Redo', () => {
   assert.equal(history.cover, edited);
   assert.equal(history.cover.list.items[0].id, current.list.items[0].id);
   assert.equal(history.cover.image, current.image);
+});
+
+test('a dropped cover is one undo step even during JSON editing of the same template', () => {
+  const edited = { ...current, title: 'In progress' };
+  const writing = coverHistoryReducer(createCoverHistory(current), {
+    type: 'change', action: { type: 'hydrate', value: edited }, at: 1,
+  });
+  const imported = jsonFileToCover(JSON.stringify({
+    title: 'From file', list: { items: [{ text: 'Replaced' }] }, image: { src: null },
+  }), edited);
+  assert.equal(imported.plaintext, edited.plaintext);
+  assert.equal(imported.image.src, null);
+  const change = { type: 'change', action: { type: 'import-cover', value: imported }, at: 2 } as const;
+  const loaded = coverHistoryReducer(writing, change);
+  assert.equal(loaded.group, null);
+  assert.equal(loaded.resetRevision, 1);
+  assert.equal(loaded.restoreRevision, 0);
+  assert.equal(coverHistoryReducer(loaded, change).past.length, 2);
+  const previous = coverHistoryReducer(loaded, { type: 'undo' });
+  assert.equal(previous.cover, edited);
+  assert.equal(coverHistoryReducer(previous, { type: 'redo' }).cover, imported);
+});
+
+test('JSON files use editor migrations and reject unrelated or incomplete image data', () => {
+  const legacy = { type: 'tagline', tagline: { text: 'Legacy' }, image: { src: '/assets/meme-sample.png' } };
+  const cover = jsonFileToCover(JSON.stringify(legacy), current);
+  assert.equal(cover.tagline.items[0].text, 'Legacy');
+  assert.equal(cover.image.src, './assets/meme-sample.webp');
+  for (const text of ['{', 'null', '[]', '{}', '{"foo":true}', '{"type":"wrong"}',
+    '{"plaintext":{"text":42}}', '{"image":{"file":"card.png"}}', '{"image":{"src":"data:image/png;base64,…"}}']) {
+    assert.throws(() => jsonFileToCover(text, current), Error);
+  }
+});
+
+test('file import formats all visible text before display without touching image data', () => {
+  const title = '"Привет" - тест...';
+  const formatted = '«Привет»\u00a0— тест…';
+  const image = { mode: 'upload', src: 'data:image/png;base64,abcd', platform: 'ios' };
+  const file = (type: string, section: unknown) =>
+    jsonFileToCover(JSON.stringify({ type, title, [type]: section, image }), current);
+  const list = file('list', { items: [{ prefix: title, text: title }] });
+  assert.equal(list.title, formatted);
+  assert.equal(list.list.items[0].prefix, formatted);
+  assert.equal(list.list.items[0].text, formatted);
+  assert.deepEqual(list.image, image);
+  const plain = file('plaintext', { subheaderEnabled: true, subheader: title, text: title + '\nA\n\n' + title });
+  assert.equal(plain.plaintext.subheader, formatted);
+  assert.deepEqual(plain.plaintext.paragraphs.map(p => p.text), [formatted + '\nA', formatted]);
+  const tag = file('tagline', { items: [{ title, text: title }] });
+  assert.equal(tag.tagline.items[0].title, formatted);
+  assert.equal(tag.tagline.items[0].text, formatted);
 });
 
 test('caret mapping follows middle insertions, deletions and multiline replacements', () => {
@@ -723,7 +774,7 @@ test('importing a picture atomically switches to upload mode without changing pl
   assert.equal(cleared.image.mode, 'placeholder');
 });
 
-function dragEvent(files: { type: string }[] = [], types = ['Files']) {
+function dragEvent(files: { type: string; name?: string }[] = [], types = ['Files']) {
   const event = new Event('drop', { cancelable: true });
   Object.defineProperty(event, 'dataTransfer', { value: { files, types, dropEffect: 'none' } });
   return event as DragEvent;
@@ -731,16 +782,28 @@ function dragEvent(files: { type: string }[] = [], types = ['Files']) {
 
 test('global drop imports the first picture from mixed files and prevents browser navigation', () => {
   const received: File[] = [];
-  const handlers = createImageDropHandlers((file) => received.push(file));
+  const handlers = createFileDropHandlers((file) => received.push(file));
   const event = dragEvent([{ type: 'text/plain' }, { type: 'image/png' }, { type: 'image/jpeg' }]);
   handlers.onDrop(event);
   assert.equal(event.defaultPrevented, true);
   assert.deepEqual(received, [event.dataTransfer!.files[1]]);
 });
 
+test('JSON drops work by extension or MIME and select a single supported file', () => {
+  const received: File[] = [];
+  const handlers = createFileDropHandlers(file => received.push(file));
+  for (const file of [{ name: 'Cover.JSON', type: '' }, { name: 'release', type: 'application/json' }]) {
+    const event = dragEvent([{ type: 'text/plain' }, file, { type: 'image/png' }]);
+    handlers.onDrop(event);
+    assert.ok(event.defaultPrevented);
+    assert.equal(received.pop(), file);
+    assert.equal(received.length, 0);
+  }
+});
+
 test('global drop avoids duplicate uploads in the local zone and ignores text drags', () => {
   const received: File[] = [];
-  const handlers = createImageDropHandlers((file) => received.push(file));
+  const handlers = createFileDropHandlers((file) => received.push(file));
   const localDrop = dragEvent([{ type: 'image/png' }]);
   localDrop.preventDefault();
   handlers.onDrop(localDrop);

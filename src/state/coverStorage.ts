@@ -234,8 +234,8 @@ export async function loadCoverState(): Promise<CoverState> {
 }
 
 /** IndexedDB выполняет readwrite-транзакции одного store по порядку. */
-export async function saveCoverState(state: CoverState): Promise<void> {
-  if (state === savedState && !pendingWrite) return;
+export async function saveCoverState(state: CoverState): Promise<boolean> {
+  if (state === savedState && !pendingWrite) return true;
   const write = { state, savedAt: performance.timeOrigin + performance.now() };
   pendingWrite = write;
   try {
@@ -243,9 +243,10 @@ export async function saveCoverState(state: CoverState): Promise<void> {
       await writeDatabase(state, write.savedAt);
       clearLocalState();
     } catch {
-      if (!writeLocalState(state)) return;
+      if (!writeLocalState(state)) return false;
     }
     savedState = state;
+    return true;
   } finally {
     if (pendingWrite === write) pendingWrite = undefined;
   }

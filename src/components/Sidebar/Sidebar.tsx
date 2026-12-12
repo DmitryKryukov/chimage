@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { useCoverActions, useCoverDispatch, useCoverImageImport, useCoverMeta, useCoverBody, useCoverTitle } from '../../context/CoverContext';
+import { useCoverActions, useCoverDispatch, useCoverFileImport, useCoverMeta, useCoverBody, useCoverTitle } from '../../context/CoverContext';
+import { useFileDrop } from '../../hooks/useFileDrop';
 import type { Theme } from '../../hooks/useTheme';
 import type { ImageMode } from '../../types/cover';
 import { devRender } from '../../dev/renderProbe';
@@ -116,7 +117,7 @@ export function Sidebar({ theme, onThemeToggle, coverRef }: SidebarProps) {
   import.meta.env.DEV && devRender('Sidebar');
   const { type, image } = useCoverMeta();
   const actions = useCoverActions();
-  const importImage = useCoverImageImport();
+  const { importImage } = useCoverFileImport();
   const dispatch = useCoverDispatch();
   const getNode = useCallback(() => coverRef.current, [coverRef]);
   const rootRef = useRef<HTMLElement>(null);
@@ -128,6 +129,11 @@ export function Sidebar({ theme, onThemeToggle, coverRef }: SidebarProps) {
   // Режим формы: отдельные поля (по умолчанию) или единый JSON-конфиг.
   const [formMode, setFormMode] = useState<'fields' | 'json'>('fields');
   const fieldsScrollTop = useRef(0);
+  useFileDrop(() => {
+    fieldsScrollTop.current = 0;
+    if (bodyRef.current) bodyRef.current.scrollTop = 0;
+    setFormMode('fields');
+  });
 
   const toggleFormMode = () => {
     if (formMode === 'fields') fieldsScrollTop.current = bodyRef.current?.scrollTop ?? 0;

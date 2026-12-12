@@ -1,10 +1,11 @@
-import { memo, useMemo, useRef } from 'react';
+import { memo, useEffect, useMemo, useRef } from 'react';
 import { Highlight, type PrismTheme } from 'prism-react-renderer';
 import { useCoverMeta, useCoverText } from '../../context/CoverContext';
 import type { CoverState } from '../../types/cover';
 import { useCoverJsonDraft } from '../../hooks/useCoverJsonDraft';
 import { useJsonEditorGeometry } from '../../hooks/useJsonEditorGeometry';
 import { devRender } from '../../dev/renderProbe';
+import { useShowError } from '../ErrorToasts/ErrorToasts';
 import './JsonEditor.scss';
 
 // Синтаксическая палитра — отдельный слой токенов оболочки (не статусы).
@@ -30,8 +31,7 @@ const LineNumbers = memo(function LineNumbers({ count }: { count: number }) {
 /**
  * Режим JSON: единое поле с конфигурацией обложки. Черновик живёт в textarea
  * и является источником истины: каждый валидный разбор гидрирует состояние
- * (обложка меняется на лету), при ошибке формы остаются прежними, а сообщение
- * об ошибке — под полем. При входе в режим поле заполняется текущим состоянием.
+ * (обложка меняется на лету), при ошибке формы остаются прежними.
  *
  * В JSON выводится только секция активной конструкции (list | plaintext |
  * tagline): поле описывает то, что реально рендерится на обложке.
@@ -50,6 +50,17 @@ export const JsonEditor = memo(function JsonEditor() {
 
   const { draft, error, isFolded, showFold, foldedLiteral,
     handleChange, handleCopy, handleBlur, toggleFold } = useCoverJsonDraft(state);
+  const showError = useShowError();
+  // Даём закончить ввод и закрываем сообщение, когда черновик исправлен.
+  useEffect(() => {
+    if (!error) return;
+    let dismiss: (() => void) | undefined;
+    const timer = window.setTimeout(() => { dismiss = showError(error); }, 600);
+    return () => {
+      window.clearTimeout(timer);
+      dismiss?.();
+    };
+  }, [draft, error, showError]);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const highlightRef = useRef<HTMLPreElement | null>(null);
   const codeRef = useRef<HTMLDivElement | null>(null);
@@ -60,7 +71,7 @@ export const JsonEditor = memo(function JsonEditor() {
   const lines = useMemo(() => draft.split('\n'), [draft]);
   const syncScroll = useJsonEditorGeometry({
     textareaRef, highlightRef, codeRef, gutterRef, srcKeyRef, srcValueRef, foldButtonRef,
-  }, lines, error);
+  }, lines);
 
   return (
     <div className="json-editor">
@@ -138,11 +149,6 @@ export const JsonEditor = memo(function JsonEditor() {
           </button>
         )}
       </div>
-      {error && (
-        <p className="json-editor__error" role="alert">
-          {error}
-        </p>
-      )}
     </div>
   );
 });

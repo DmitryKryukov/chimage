@@ -32,7 +32,7 @@ $json-gutter: 24px;
       @include focus-ring;
     }
 
-    // Невалидный JSON: красный штрих самого поля, ошибка — под ним.
+    // Поле остаётся выделенным и после закрытия тоста.
     &--invalid {
       border-color: var(--app-danger);
     }
@@ -202,12 +202,5 @@ $json-gutter: 24px;
     &--open svg {
       transform: rotate(90deg);
     }
-  }
-
-  &__error {
-    margin: 0;
-    font-size: $fs-body;
-    line-height: 1.4;
-    color: var(--app-danger);
   }
 }

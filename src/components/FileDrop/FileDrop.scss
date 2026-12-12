@@ -68,16 +68,6 @@
     border-radius: $radius-control;
   }
 
-  &__error {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    margin: 0;
-    font-size: $fs-body;
-    line-height: 1.4;
-    color: var(--app-danger);
-  }
-
   // Кнопка удаления картинки внутри зоны: абсолютный правый верхний угол,
   // размеры и hover синхронизированы с иконками-корзинками в каркасах строк
   // (та же геометрия 28×28, радиус $radius-control, muted → danger).

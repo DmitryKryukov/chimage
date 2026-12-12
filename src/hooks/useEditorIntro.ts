@@ -54,6 +54,7 @@ export function useEditorIntro(coverRef: RefObject<HTMLDivElement>) {
     motion.addEventListener('change', finish, { signal });
     window.addEventListener('keydown', finish, { capture: true, signal });
     window.addEventListener('pointerdown', finish, { capture: true, signal });
+    window.addEventListener('drop', finish, { capture: true, signal });
 
     // Если загрузка затянулась, открываем редактор без броска.
     const timeout = window.setTimeout(finish, INTRO_LOAD_TIMEOUT_MS);
