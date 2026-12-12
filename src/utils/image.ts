@@ -1,9 +1,11 @@
 /** Канонический src встроенного образца карточки (public/assets, ссылка от документа). */
-export const SAMPLE_IMAGE_SRC = './assets/meme-sample.png';
+export const SAMPLE_IMAGE_SRC = './assets/meme-sample.webp';
 
-/** Старые черновики и JSON вели путь от корня домена — приводим к каноническому. */
+/** Старые черновики и JSON вели на PNG и/или от корня домена — приводим к каноническому. */
+const LEGACY_SAMPLE_SOURCES = ['/assets/meme-sample.png', './assets/meme-sample.png', 'assets/meme-sample.png'];
+
 export function normalizeImageSrc(src: string | null): string | null {
-  return src === '/assets/meme-sample.png' ? SAMPLE_IMAGE_SRC : src;
+  return src && LEGACY_SAMPLE_SOURCES.includes(src) ? SAMPLE_IMAGE_SRC : src;
 }
 
 export function fileToDataUrl(file: File): Promise<string> {

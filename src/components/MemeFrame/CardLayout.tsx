@@ -23,12 +23,12 @@ export function CardLayout({ image, hoverProps, surfaceRef, cardProps, foil, gla
               <>
                 <div className="meme-card__placeholder" role="img" aria-label="Плейсхолдер платформы">
                   <div className="meme-card__placeholder-bg-plane">
-                    <img className="meme-card__placeholder-bg" src="./assets/placeholder-bg.png" alt="" draggable={false} />
+                    <img className="meme-card__placeholder-bg" src="./assets/placeholder-bg.webp" alt="" draggable={false} />
                     {foil}
                   </div>
                 </div>
                 <div className={`meme-card__logo-plane meme-card__logo-plane--${image.platform}`} aria-hidden="true">
-                  <img className="meme-card__placeholder-logo" src={`./assets/placeholder-logo-${image.platform}.png`}
+                  <img className="meme-card__placeholder-logo" src={`./assets/placeholder-logo-${image.platform}.webp`}
                     alt="" draggable={false} />
                 </div>
               </>

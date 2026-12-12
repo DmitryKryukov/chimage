@@ -1,5 +1,5 @@
 /** Текстуры карточки в public/assets — их ждут и рендер экспорта, и стартовая анимация. */
-export const COVER_TEXTURES = ['noise.png', 'foiling.png', 'pattern-mask.svg', 'pattern-dots.svg'];
+export const COVER_TEXTURES = ['noise.png', 'foiling.webp', 'pattern-mask.svg', 'pattern-dots.svg'];
 
 /** Картинка декодирована и готова к отрисовке. Отказ не блокирует: его решает вызывающий. */
 export function decodeAsset(src: string): Promise<void> {
