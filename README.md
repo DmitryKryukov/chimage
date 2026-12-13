@@ -86,7 +86,9 @@ Git игнорирует каталог `out/`, файлы `cover.json`, `cover.
 | `npm run preview` | Открыть локальный сервер для готовой сборки |
 | `npm run test:cli` | Проверить запуск редактора из подпапки, загрузку ресурсов и совпадение PNG редактора и CLI в Chromium |
 
-Для браузерных тестов нужен Chromium. Команда `npx playwright install chromium webkit` установит оба движка и включит дополнительную проверку загрузки масок в WebKit.
+Для браузерных тестов нужен Chromium. Команда `npx playwright install chromium webkit` установит оба движка и включит дополнительные проверки редактора в WebKit.
+
+В GitHub Actions модульные тесты, CLI и Chromium запускаются на Ubuntu, а WebKit — на macOS. Чтобы повторить проверку WebKit локально, выполните `CHIMAGE_TEST_BROWSER=webkit node --import tsx --test tests/cli/editor.test.ts`. При явном выборе браузера тесты требуют его установки.
 
 Редактор и CLI проверяют JSON по одной схеме и собирают PNG из одних и тех же компонентов.
 

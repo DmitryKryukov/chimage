@@ -7,6 +7,13 @@ import { preview, type PreviewServer } from 'vite';
 import { dist, ensureBuild } from '../../cli/build';
 import { fixture } from './support';
 
+// В CI у каждого движка свой раннер. Явно выбранный браузер обязателен.
+const selected = process.env.CHIMAGE_TEST_BROWSER;
+if (selected && selected !== 'chromium' && selected !== 'webkit') {
+  throw new Error(`Неизвестный браузер для тестов: ${selected}`);
+}
+const defaultEngine = selected === 'webkit' ? webkit : chromium;
+
 let server: PreviewServer;
 let url: string;
 
@@ -21,7 +28,7 @@ before(async () => {
 });
 after(() => server?.close());
 
-async function editor(t: TestContext, engine = chromium) {
+async function editor(t: TestContext, engine = defaultEngine) {
   const browser = await engine.launch();
   t.after(() => browser.close());
   const page = await browser.newPage({ reducedMotion: 'no-preference' });
@@ -39,8 +46,8 @@ async function hold(page: Page, file: string) {
   return release;
 }
 
-for (const engine of [chromium, webkit]) {
-  const skip = engine === webkit && !existsSync(webkit.executablePath()) && 'Установите WebKit для Playwright';
+for (const engine of selected ? [defaultEngine] : [chromium, webkit]) {
+  const skip = !selected && engine === webkit && !existsSync(webkit.executablePath()) && 'Установите WebKit для Playwright';
   test(`${engine.name()} — старт и переключение платформ из подпапки`, { skip }, async t => {
     const page = await editor(t, engine);
     const requests: string[] = [];

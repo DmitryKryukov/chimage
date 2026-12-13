@@ -10,7 +10,20 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    name: ${{ matrix.check }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - check: test
+            os: ubuntu-latest
+            browser: chromium
+          - check: WebKit
+            os: macos-latest
+            browser: webkit
+    runs-on: ${{ matrix.os }}
+    env:
+      CHIMAGE_TEST_BROWSER: ${{ matrix.browser }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
@@ -23,5 +36,12 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run test:unit
-      - run: npx playwright install --with-deps chromium webkit
+        if: matrix.browser == 'chromium'
+      - run: npx playwright install --with-deps chromium
+        if: matrix.browser == 'chromium'
       - run: npm run test:cli
+        if: matrix.browser == 'chromium'
+      - run: npx playwright install webkit
+        if: matrix.browser == 'webkit'
+      - run: node --import tsx --test tests/cli/editor.test.ts
+        if: matrix.browser == 'webkit'
